@@ -117,6 +117,10 @@ details.lec-d table{margin:6px 0}
 pre.out{background:transparent;border:1px dashed var(--line)}
 .jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .jump a{font-size:.8rem;text-decoration:none;color:var(--accent);background:var(--soft);border-radius:99px;padding:3px 10px}
+.easy{background:var(--soft);border-left:4px solid var(--accent);border-radius:8px;padding:8px 10px;margin:8px 0 10px;font-size:.92rem}
+.easy>b{color:var(--accent)}
+.easy p,.easy ul,.easy ol{margin:5px 0}
+.easy pre.out{font-size:.74rem}
 /* 아래 탭 */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav .in{display:flex;width:100%;max-width:760px}
@@ -196,10 +200,133 @@ footer ul{margin:4px 0;padding-left:1.1em}
 <!-- ============ 공부 (개념 + 코드) ============ -->
 <section id="t-study">
   <h2>공부 <small>개념 → 예제 → 코드 → 코드 읽기</small></h2>
-  <p class="muted">회차를 눌러 펼칩니다. 코드는 바로 아래 "코드 읽기"에서 줄마다 왜 그렇게 쓰는지 풀었습니다. 코드가 가로로 길면 옆으로 밀어서 봅니다. ★ = 빈칸 후보(Claude 판단).</p>
+  <p class="muted">개념이 약하면 "0 · 기초 다지기"부터 읽고, 회차마다 파란 "💡 쉽게 보기" 상자를 먼저 보세요. 회차를 눌러 펼칩니다. 코드는 바로 아래 "코드 읽기"에서 줄마다 왜 그렇게 쓰는지 풀었습니다. 코드가 가로로 길면 옆으로 밀어서 봅니다. ★ = 빈칸 후보(Claude 판단).</p>
   <div class="jump" id="jump"></div>
 
-  <div class="card">
+  <details class="lec-d" id="기초" open><summary><span>0 · 기초 다지기 <span class="sl">먼저 읽기 · 모든 회차에 나옴</span></span></summary>
+<p>기말 범위 코드를 읽으려면 아래 여섯 가지를 알아야 한다. 중간고사 범위지만 기말 코드 곳곳에 쓰인다. 하나씩 짧게 정리했다.</p>
+
+<h4>1. index와 슬라이스: 리스트의 칸 번호</h4>
+<p>리스트는 칸이 한 줄로 늘어선 상자다. 칸 번호(index)는 <b>0부터</b> 센다. 맨 뒤는 −1.</p>
+<pre class="run">L = [10, 20, 30, 40, 50]
+#    0   1   2   3   4   ← index
+print(L[0], L[2], L[-1])
+# 10 30 50
+
+# 1번부터 3번 "앞"까지
+print(L[1:3])
+# [20, 30]
+
+# 반으로 나누기 (merge sort)
+print(L[:2], L[2:])
+# [10, 20] [30, 40, 50]
+
+# 양 끝 떼기 (회문)
+print(L[1:-1])
+# [20, 30, 40]
+
+# 맨 앞만 떼기 (knapsack)
+print(L[1:])
+# [20, 30, 40, 50]</pre>
+<ul>
+  <li>슬라이스 <code>L[a:b]</code>는 a번부터 <b>b번 바로 앞까지</b>. b번은 안 들어간다</li>
+  <li>a를 비우면 처음부터, b를 비우면 끝까지</li>
+  <li>슬라이스는 원본을 건드리지 않고 <b>새 리스트</b>를 만든다</li>
+</ul>
+
+<h4>2. range: 숫자 줄 세우기</h4>
+<pre class="run">print(list(range(5)))
+# [0, 1, 2, 3, 4]
+
+# 끝(5)은 안 들어감
+print(list(range(2, 5)))
+# [2, 3, 4]
+
+# 셋째 값은 간격, -1이면 거꾸로
+print(list(range(4, -1, -1)))
+# [4, 3, 2, 1, 0]</pre>
+<p>슬라이스와 똑같이 <b>끝값은 안 들어간다.</b> 그래서 0부터 n−1까지 돌려면 <code>range(n)</code>, 거꾸로 high부터 low까지면 <code>range(high, low-1, -1)</code>.</p>
+
+<h4>3. tuple과 "한 번에 나눠 받기"</h4>
+<pre class="run"># tuple: 바꿀 수 없는 묶음
+t = ("a", 6, 3)
+# 순서대로 세 변수에 나눠 담기
+name, value, weight = t
+print(name, value, weight)
+# a 6 3
+
+# 두 값 맞바꾸기 (정렬 코드에 계속 나옴)
+x, y = 1, 2
+x, y = y, x
+print(x, y)
+# 2 1
+
+# 원소 하나짜리 tuple은 쉼표 필수
+one = (5,)
+print(type(one), type((5)))
+# tuple, int</pre>
+<p><code>(5)</code>는 그냥 괄호 친 숫자 5다. 그래서 knapsack의 <code>(nextitem,)</code>에 쉼표가 꼭 있어야 한다.</p>
+
+<h4>4. return: 함수가 "답을 돌려준다"</h4>
+<p>함수는 일을 시키는 심부름꾼이다. <code>return</code>은 심부름 결과를 <b>부른 곳에 건네주는 것</b>이고, 건네받은 값은 변수에 담거나 계산에 바로 쓸 수 있다. <code>print</code>는 화면에 보여 줄 뿐 아무것도 건네주지 않는다.</p>
+<pre class="run">def double(n):
+    # 결과를 건네줌
+    return n * 2
+
+# double(3) 자리가 6으로 바뀐다고 보면 된다
+a = double(3) + 1
+print(a)
+# 7
+
+def two_things():
+    # 두 개를 돌려주면 사실은 tuple 하나
+    return "ab", 15
+
+# 나눠 받기
+c, v = two_things()
+print(c, v)
+# ab 15</pre>
+<p>재귀 코드를 읽는 요령도 이것이다. <code>fib(4)</code> 같은 호출을 만나면 "그 자리에 답이 돌아온다"고 믿고 다음 줄로 넘어가면 된다.</p>
+
+<h4>5. // 와 %</h4>
+<pre class="run"># 몫과 나머지
+print(7 // 2, 7 % 2)
+# 3 1
+
+# binary search의 mid
+print((0 + 6) // 2)
+# 3
+
+# 날짜 정수에서 연도 꺼내기
+print(20090511 // 10000)
+# 2009</pre>
+
+<h4>6. dictionary: 이름표 붙은 서랍</h4>
+<p>리스트는 칸 번호(0, 1, 2 …)로 찾고, dictionary는 <b>이름표(key)</b>로 찾는다. DP의 memo가 바로 이것이다.</p>
+<pre class="run"># 빈 서랍장
+memo = {}
+# 이름표 3인 서랍에 2를 넣음
+memo[3] = 2
+memo[4] = 3
+print(memo)
+# {3: 2, 4: 3}
+
+# 그 이름표 서랍이 있나?
+print(3 in memo, 5 in memo)
+# True False
+
+# 이름표로 꺼내기
+print(memo[4])
+# 3
+
+# tuple도 이름표가 된다 (fast_max)
+memo[(2, 5)] = "c d"
+print(memo[(2, 5)])
+# c d</pre>
+<p>key는 바꿀 수 없는 값(숫자, 문자열, tuple)만 된다. 리스트는 key가 못 된다.</p>
+</details>
+
+<div class="card">
     <h3>복잡도 한 장 ★</h3>
     <table>
       <tr><th>알고리즘</th><th>복잡도</th><th>한 줄 이유</th></tr>
@@ -235,6 +362,9 @@ print(sorted((4, 2, 3)))          # [2, 3, 4]  tuple을 넣어도 list
 print(sorted({"b": 1, "a": 2}))   # ['a', 'b']  dict는 key만</pre>
 <div class="note"><code>x = L.sort()</code>처럼 결과를 변수에 받으면 x는 None이다. 교수가 11회에 "Never do this!"라고 한 초보 실수와 같은 함정.</div>
 
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>사진 보정에 비유하면 <code>sort()</code>는 <b>원본 사진을 직접</b> 고치고 "다 했어"라는 말(None)만 돌려준다. <code>sorted()</code>는 원본은 두고 <b>복사본을 고쳐서</b> 그 복사본을 건네준다. 그래서 정렬된 결과를 변수에 받고 싶으면 <code>sorted()</code>를 써야 한다.</p>
+</div>
 <h4>2. 복잡도(Big O)는 왜, 어떻게</h4>
 <p>같은 일을 하는 알고리즘도 데이터가 많아지면 속도 차이가 크게 벌어진다. 그 차이를 <b>"원소가 n개일 때 비교를 몇 번 하나"</b>로 잰다. Big O는 그 식에서 <b>계수를 버리고 가장 큰 차수만</b> 남긴 것이다. n이 아주 커지면 나머지는 거의 영향이 없기 때문이다.</p>
 <ul>
@@ -243,8 +373,27 @@ print(sorted({"b": 1, "a": 2}))   # ['a', 'b']  dict는 key만</pre>
   <li>시험에서 "몇 번 비교?"는 정확한 숫자나 식(10번, (n−1)n/2), "복잡도?"는 O( )로 답한다</li>
 </ul>
 
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>Big O는 "데이터가 늘면 일이 <b>어떤 모양으로</b> 늘어나나"를 보는 것이다.</p>
+<ul>
+  <li><b>O(n)</b>: 학생 n명 출석 부르기. 학생이 2배면 일도 2배</li>
+  <li><b>O(n²)</b>: 학생 n명이 서로 한 번씩 악수하기. 학생이 2배면 일은 4배</li>
+  <li><b>O(log n)</b>: 두꺼운 사전에서 단어 찾기. 가운데를 펼쳐 앞인지 뒤인지 보고 반을 버린다. 사전이 2배 두꺼워져도 한 번만 더 펼치면 된다</li>
+  <li><b>O(n log n)</b>: O(n)보다는 조금 느리고 O(n²)보다는 훨씬 빠른 중간</li>
+</ul>
+<table>
+  <tr><th>n</th><th>log n</th><th>n log n</th><th>n²</th></tr>
+  <tr><td>10</td><td>약 3</td><td>약 33</td><td>100</td></tr>
+  <tr><td>1,000</td><td>약 10</td><td>약 10,000</td><td>1,000,000</td></tr>
+</table>
+<p>계수를 버리는 이유는 n이 커지면 n²/2와 n²의 차이보다 n²과 n의 차이가 훨씬 크기 때문이다. 우리가 궁금한 건 정확한 횟수가 아니라 "얼마나 빨리 불어나나"다.</p>
+</div>
 <h4>3. Selection sort</h4>
 <p><b>아이디어:</b> 맨 앞 칸 하나를 정해 두고, 뒤에 있는 값들과 하나씩 비교한다. 뒤의 값이 더 작으면 그 자리에서 바로 맞바꾼다. 한 바퀴 돌면 맨 앞 칸에 <b>남은 것 중 가장 작은 값</b>이 들어와 확정된다. 그다음 칸으로 넘어가 반복한다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>키 순서로 줄 세우기라고 생각하자. 반장이 <b>맨 앞 자리</b>에 서 있는 사람을 기준으로, 뒤에 선 사람을 한 명씩 불러 키를 잰다. 불려 온 사람이 더 작으면 <b>그 자리에서 바로 자리를 바꾼다.</b> 끝까지 다 불러 보면 맨 앞에는 가장 작은 사람이 서 있다. 이제 맨 앞은 확정이니, 둘째 자리를 기준으로 같은 일을 한다.</p>
+<p>그래서 코드에는 "기준 자리"(<code>start</code>)와 "불려 오는 사람"(<code>i</code>) 두 변수가 있다.</p>
+</div>
 <table>
   <tr><th>단계 (start)</th><th>비교</th><th>결과</th><th>확정</th></tr>
   <tr><td>1 (0)</td><td>4번</td><td>[3, 9, 5, 7, 4]</td><td>3</td></tr>
@@ -277,6 +426,10 @@ print(selection_sort([5, 9, 4, 7, 3]))</pre>
 
 <h4>4. Bubble sort</h4>
 <p><b>아이디어:</b> 리스트를 세로로 세웠다고 생각한다(index 0이 맨 위). <b>맨 아래에서 위로 올라가며 이웃한 둘</b>을 비교해 위가 더 크면 바꾼다. 작은 값이 거품처럼 위로 올라가서, 한 라운드가 끝나면 가장 작은 값이 맨 위에 도착한다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>물컵 속 거품을 떠올리자. 맨 아래에서 시작해 <b>바로 위 칸과</b> 비교하고, 위가 더 크면 둘이 자리를 바꾼다. 그다음 한 칸 올라가서 또 바로 위와 비교한다. 가장 작은 값은 비교할 때마다 이겨서 계속 위로 올라가, 한 라운드가 끝나면 맨 위에 도착한다.</p>
+<p>selection은 "기준 자리 하나 vs 나머지 전부", bubble은 "이웃끼리 한 칸씩"이라고 기억하면 구별된다.</p>
+</div>
 <table>
   <tr><th>라운드</th><th>비교</th><th>결과</th></tr>
   <tr><td>1</td><td>4번</td><td>[3, 5, 9, 4, 7]</td></tr>
@@ -314,6 +467,14 @@ print(bubble_sort([5, 9, 4, 7, 3]))</pre>
   <li><b>recursive case</b>: 자기 자신을 <b>더 작은 문제로</b> 부르는 경우. 언젠가 base case에 닿아야 한다</li>
 </ul>
 <p>교수의 예: 미국 시민 = 미국에서 태어남(base) 또는 부모가 미국 시민(recursive).</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>영화관 맨 뒷줄에서 "나는 몇 번째 줄이지?"가 궁금하다고 하자. 앞사람에게 "너 몇 번째 줄이야?"라고 묻는다. 앞사람도 모르니 또 앞사람에게 묻는다. 맨 앞줄 사람은 묻지 않고 바로 "1번째"라고 답한다(<b>base case</b>). 그 답이 한 사람씩 뒤로 전달되며 +1씩 붙어 나에게 온다(<b>recursive case</b>).</p>
+<ul>
+  <li>재귀 = "같은 질문을 더 작은 문제에게 넘기기"</li>
+  <li>base case = "더 묻지 않고 바로 답하는 사람". 이게 없으면 영원히 묻기만 한다</li>
+  <li>답은 <b>갈 때가 아니라 돌아올 때</b> 완성된다</li>
+</ul>
+</div>
 <pre class="run">def fact(n):
     if n == 1:                  # base case
         return 1
@@ -321,11 +482,31 @@ print(bubble_sort([5, 9, 4, 7, 3]))</pre>
 
 print(fact(3))   # 6</pre>
 <p><b>fact(3) 따라가기:</b> fact(3) = 3 × fact(2) → fact(2) = 2 × fact(1) → fact(1) = 1 (base). 이제 거꾸로 올라온다. fact(2) = 2 × 1 = 2 → fact(3) = 3 × 2 = <b>6</b>.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>fact(3)을 부르면 함수가 하나씩 <b>쌓였다가</b> 거꾸로 풀린다.</p>
+<pre class="out">fact(3) 시작: 3 * fact(2) 를 하려면 fact(2) 답이 필요 → 잠깐 멈춤
+  fact(2) 시작: 2 * fact(1) 이 필요 → 잠깐 멈춤
+    fact(1): base case! 1을 돌려줌
+  fact(2) 재개: 2 * 1 = 2를 돌려줌
+fact(3) 재개: 3 * 2 = 6을 돌려줌</pre>
+<p>멈춰 있는 함수들이 쌓인 곳을 call stack이라고 한다. 호출마다 여기 한 층이 쌓여서 재귀 호출은 비싸다(L21).</p>
+</div>
 <p class="muted">while로 만든 팩토리얼은 자기 자신을 부르지 않으니 재귀가 아니다.</p>
 
 <h4>6. 피보나치와 recursion tree</h4>
 <p>fib(n) = fib(n−1) + fib(n−2), fib(1) = fib(2) = 1. 1, 1, 2, 3, 5, 8, 13 … 그래서 fib(6) = 8.</p>
 <p>fib(5)를 부르면 fib(4)와 fib(3)으로 갈라지고, 각각이 또 갈라진다. 이 가지 그림이 <b>recursion tree</b>다. Python은 <b>왼쪽 가지(fib(n−1))를 끝까지 먼저</b> 처리하고 나서 오른쪽(fib(n−2))으로 간다. 이 순서를 visiting order라고 한다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>recursion tree는 가계도처럼 생겼다. fib(5)가 부모, fib(4)와 fib(3)이 자식, 그 자식들이 또 자식을 낳는다. 맨 아래 fib(2), fib(1)은 자식이 없다(base case).</p>
+<pre class="out">              fib(5)
+           /         \
+       fib(4)        fib(3)
+       /    \        /    \
+   fib(3)  fib(2)  fib(2) fib(1)
+   /    \
+fib(2) fib(1)</pre>
+<p>Python은 <b>왼쪽 자식부터 끝까지 내려갔다가</b> 올라오며 오른쪽을 처리한다. 아래 코드의 들여쓰기 출력이 이 그림을 옆으로 눕힌 모양이다.</p>
+</div>
 <pre class="run">def fib(n, lv=-1):
     lv += 1                                  # 한 단계 깊어짐
     if n == 1 or n == 2:
@@ -375,6 +556,9 @@ print(is_palin("doggod"), is_palin("dogs"))</pre>
 <details class="lec-d" id="L16"><summary><span>L16 · 함수를 인자로 넘기기 (HW8) <span class="sl">16회 10/30</span></span></summary>
 <p>새 이론 없이 과제 설명이었다. 시험에 쓸 만한 핵심은 <b>정렬 함수에 "비교하는 방법"을 함수로 넘기는 것</b>이다. 10회 higher order function(함수를 값처럼 넘기기)과 같은 원리다.</p>
 <p>bubble sort는 원래 <code>if L[i1] &gt; L[i2]</code>로 숫자를 비교했다. 이름을 "성(last name) 순서"로 정렬하려면 비교 방법만 바꾸면 된다. 그래서 그 자리를 <code>func(L[i1], L[i2])</code>로 바꾸고 비교 함수를 바깥에서 넣어 준다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>bubble sort를 "줄 세우는 기계", 비교 함수를 "심판"이라고 생각하자. 기계는 그대로 두고 <b>심판만 바꿔 끼우면</b> 숫자 크기 순, 성 순, 이름 순 등 원하는 기준으로 줄을 세울 수 있다. 기계는 두 사람을 데려와 "이 둘 바꿔야 해?"라고 심판에게 묻고, 심판은 True(바꿔) 또는 False(그대로)만 답한다.</p>
+</div>
 <pre class="run">def cmp_names(name1, name2):
     name1 = name1.split(" ")          # "Chris Terman" -&gt; ["Chris", "Terman"]
     name2 = name2.split(" ")
@@ -425,6 +609,11 @@ print(seq_search(M, "David"), seq_search(M, "Zoe"))</pre>
 
 <h4>3. Binary search</h4>
 <p><b>전제: 정렬된 리스트.</b> 가운데(mid) 값과 비교해서, 찾는 값이 더 크면 오른쪽 절반만, 더 작으면 왼쪽 절반만 남긴다. 한 번 비교할 때마다 후보가 절반으로 준다. 정렬돼 있지 않으면 "더 크니까 오른쪽에 있다"는 판단 자체가 성립하지 않는다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>1~100 사이 숫자 맞히기 "업다운" 게임과 같다. 50을 부르고 "업"이면 1~50은 통째로 버리고 51~100만 남긴다. 한 번 물을 때마다 후보가 절반이 되니 100개도 7번이면 맞힌다. 1부터 하나씩 부르면(sequential) 최악 100번이다.</p>
+<p>단, 숫자가 <b>순서대로 놓여 있어야</b> "업이면 오른쪽"이 성립한다. 그래서 정렬이 전제다.</p>
+<p>코드에서 low, high는 "아직 후보인 구간의 양 끝", mid는 "이번에 불러 보는 가운데"다.</p>
+</div>
 <p><b>M = [1, 2, 6, 8, 11, 17, 23]에서 19 찾기</b></p>
 <table>
   <tr><th>호출</th><th>low</th><th>high</th><th>mid</th><th>M[mid]</th><th>판단</th></tr>
@@ -461,6 +650,10 @@ print(b_search(M, 19, 0, len(M) - 1), b_search(M, 17, 0, len(M) - 1))</pre>
 
 <h4>4. Merge sort</h4>
 <p><b>아이디어:</b> "정렬된 리스트 두 개를 합치는 건 쉽다"를 이용한다. 리스트를 반씩 계속 나누면 결국 길이 1이 되고, 길이 1은 이미 정렬된 것이다. 이제 정렬된 조각 둘을 합치고, 합친 것끼리 또 합친다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>이미 정렬된 카드 더미 두 개가 앞면이 보이게 놓여 있다고 하자. 두 더미의 <b>맨 위 카드만</b> 비교해서 작은 것을 집어 새 더미에 놓는다. 이걸 반복하면 새 더미는 저절로 정렬된다. 한쪽 더미가 다 떨어지면 남은 더미는 이미 정렬돼 있으니 통째로 올려놓으면 끝.</p>
+<p>문제는 처음 카드가 뒤죽박죽이라는 것인데, 반으로 계속 쪼개면 결국 한 장짜리 더미가 되고 <b>한 장은 이미 정렬된 것</b>이다. 그래서 "쪼개기 → 합치기"만으로 정렬이 된다.</p>
+</div>
 <pre class="out">[23, 2, 8, 6, 17, 11, 20, 7]
 [23, 2, 8, 6]  [17, 11, 20, 7]          나누기
 [23, 2] [8, 6] [17, 11] [20, 7]
@@ -510,6 +703,16 @@ print(merge_sort([23, 2, 8, 6, 17, 11, 20, 7]))</pre>
   <li>첫 while: 둘 다 남아 있는 동안 맨 앞끼리 비교해 작은 쪽을 넣고 그쪽 index만 +1</li>
   <li>뒤의 while 두 개: 한쪽이 바닥나면 남은 쪽은 이미 정렬돼 있으니 그대로 붙인다. 둘 중 하나만 실제로 돈다</li>
 </ul></div>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>[5, 2, 4, 1]을 merge_sort하면 실제로는 이 순서로 일어난다(직접 실행해 확인).</p>
+<pre class="out">나눔 [5, 2] [4, 1]
+  나눔 [5] [2]          ← 왼쪽부터 끝까지 내려감
+  합침 [5] [2] → [2, 5]
+  나눔 [4] [1]          ← 이제 오른쪽
+  합침 [4] [1] → [1, 4]
+합침 [2, 5] [1, 4] → [1, 2, 4, 5]</pre>
+<p>"전부 쪼갠 다음 전부 합친다"가 아니라, 왼쪽 가지를 끝까지 쪼개고 합친 뒤 오른쪽으로 간다. fib의 recursion tree와 같은 순서다.</p>
+</div>
 <p><b>왜 O(n log n):</b> 반씩 나누는 라운드가 log₂ n번(8개면 3번), 라운드마다 합치는 비교가 최대 n번 → n × log n.</p>
 </details>
 
@@ -554,6 +757,9 @@ print(merge_sort([23, 2, 8, 6, 17, 11, 20, 7]))</pre>
 
 <h4>3. 그래프: 왜 h − y인가 ★</h4>
 <p>cs1media 그림의 원점 (0, 0)은 <b>왼쪽 위</b>이고 y는 아래로 갈수록 커진다(06회에도 "important"). 그런데 그래프는 관례상 아래가 작은 값이다. 그대로 그리면 위아래가 뒤집힌 그래프가 나오므로 <code>h - y</code>로 뒤집는다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>컴퓨터 화면 좌표는 책 읽는 방향처럼 <b>왼쪽 위에서 시작</b>해 아래로 내려갈수록 y가 커진다. 수학 그래프는 왼쪽 아래에서 시작해 위로 갈수록 커진다. 방향이 반대라서 "아래에서 몇 칸"을 "위에서 몇 칸"으로 바꿔야 하고, 그게 <code>h - y</code>다. 높이가 650인 그림에서 바닥에서 50칸 위는 위에서 600칸, 즉 650 − 50.</p>
+</div>
 <ul>
   <li>높이 h = (2000 − 700) × 0.5 = 650. 700원 → y = 0 → 화면 행 650(맨 아래). 2000원 → y = 650 → 화면 행 0(맨 위)</li>
   <li><code>range(h - y2, h - y1 + 1)</code>: y2(최대)가 위쪽 끝, y1(최소)이 아래쪽 끝. +1은 끝점까지 포함</li>
@@ -562,6 +768,10 @@ print(merge_sort([23, 2, 8, 6, 17, 11, 20, 7]))</pre>
 
 <h4>4. Index table ★</h4>
 <p>긴 리스트에서 특정 연도만 꺼낼 때 매번 처음부터 찾으면 느리다. 그래서 <b>"각 연도의 첫 자료가 몇 번째 index인가"</b>를 미리 표로 만들어 둔다. <code>inx_tb[k]</code> = (1994 + k)년 첫 자료의 index.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>index table은 <b>책의 목차</b>다. 두꺼운 책에서 "5장"을 찾을 때 첫 쪽부터 넘기지 않고 목차에서 "5장은 120쪽"을 보고 바로 펼친다. 여기서는 "1995년 자료는 365번 칸부터"를 미리 적어 둔 표다.</p>
+<p>표를 만드는 방법은 자료를 처음부터 한 번 훑으면서 <b>연도가 바뀌는 순간</b>의 칸 번호를 적는 것이다.</p>
+</div>
 <pre class="run">def create_ind_tb(data):
     yr = 1994
     inx_tb = [0] * 16
@@ -595,6 +805,16 @@ print(create_ind_tb(data)[:3])           # [0, 3, 0]  (1996 자료가 없어 0)<
   <li>모두 음수면 빈 수열이 답이고 합은 0 (합이 음수가 되지 않게 한다)</li>
 </ul>
 
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>주식의 하루하루 수익이 X라고 생각하자. +31, −41, +59 … "<b>연속으로</b> 들고 있었을 때 수익이 가장 큰 기간"을 찾는 문제다. 중간에 팔았다 다시 살 수는 없으니 연속이어야 한다.</p>
+<p>네 방법은 같은 답(187)을 내지만 일하는 양이 다르다.</p>
+<ul>
+  <li>① 모든 기간을 다 만들어 보고 매번 처음부터 더함 (가장 무식)</li>
+  <li>② 기간을 하루 늘릴 때 그 하루만 더함 (덧셈 재활용)</li>
+  <li>③ 반으로 나눠 왼쪽, 오른쪽, 가운데 걸친 것 중 최고 (분할정복)</li>
+  <li>④ 하루씩 지나가며 "오늘 끝나는 최고 기간"만 갱신 (한 번 훑기)</li>
+</ul>
+</div>
 <h4>① Brute force: O(n³)</h4>
 <p>시작 L과 끝 U를 전부 정하고, 그 구간을 <b>매번 처음부터</b> 다시 더한다. for가 세 겹(L, U, i)이라 O(n³). n = 10이면 덧셈 220번. 저장하는 건 X뿐이라 <b>공간 복잡도는 O(n)</b>.</p>
 <pre class="run">X = [31, -41, 59, 26, -53, 58, 97, -93, -23, 84]
@@ -640,6 +860,10 @@ print(MaxL, MaxU, MaxSoFar)</pre>
   <li>MaxM = MaxML + MaxMR. 답 = max(MaxL, MaxR, MaxM)</li>
   <li>예) 전체에서 m = 4: MaxML = −53+26+59 = 32 (X[2..4]), MaxMR = 58+97 = 155 → MaxM = 187</li>
 </ul>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>답이 될 기간은 세 곳 중 하나에 있다. 전부 왼쪽 반에 있거나, 전부 오른쪽 반에 있거나, <b>가운데 경계선을 넘어</b> 양쪽에 걸쳐 있거나. 왼쪽 반과 오른쪽 반은 "같은 문제를 반 크기로" 푸는 것이니 재귀에 맡긴다. 걸친 것만 직접 계산한다.</p>
+<p>걸친 기간은 반드시 경계선 왼쪽 칸(m)과 오른쪽 칸(m+1)을 둘 다 포함한다. 그래서 m에서 <b>왼쪽으로</b> 늘려 가며 최고(MaxML), m+1에서 <b>오른쪽으로</b> 늘려 가며 최고(MaxMR)를 구해 더한다.</p>
+</div>
 <pre class="run">def comp_MaxML(X, low, high):
     sum = 0
     MaxML = 0
@@ -685,6 +909,15 @@ print(max_sub(X, 0, len(X) - 1))</pre>
   <li><b>MaxTail</b>: 지금 원소에서 <b>끝나는</b> 부분합 중 최대. 이어 붙여서 음수가 되면 버리고 0부터 새로 시작</li>
   <li><b>MaxSoFar</b>: 지금까지 본 것 중 최대 (= 답 후보)</li>
 </ul>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>MaxTail은 "<b>오늘까지 연속으로</b> 들고 있었을 때 가장 좋은 누적 수익"이다. 매일 생각하는 건 하나다. "어제까지 쌓인 것에 오늘을 더할까, 아니면 다 버리고 오늘부터 새로 시작할까?"</p>
+<ul>
+  <li>쌓인 것 + 오늘이 양수면 이어 간다</li>
+  <li>음수가 되면 그 과거는 짐일 뿐이니 버리고 0에서 새 출발 (<code>max(0, …)</code>)</li>
+  <li>MaxSoFar는 지금까지 나온 MaxTail 중 최고 기록. 이게 답</li>
+</ul>
+<p>i = 1에서 31 − 41 = −10이라 버리고 0. i = 4에서 85 − 53 = 32는 아직 양수라 이어 간다. 덕분에 뒤의 58, 97과 합쳐져 187이 된다.</p>
+</div>
 <table>
   <tr><th>i</th><th>X[i]</th><th>MaxTail</th><th>MaxSoFar</th></tr>
   <tr><td>0</td><td>31</td><td>31</td><td>31</td></tr>
@@ -749,6 +982,10 @@ f.close()</pre>
 
 <h4>2. find와 startswith ★</h4>
 <p>교수가 "What is this?"를 반복하며 붙든 부분. <b>무엇을 돌려주는지</b>가 핵심이다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>긴 문자열은 한 줄짜리 아주 긴 책이고, index는 글자 위치 번호다. <code>find</code>는 "이 단어가 <b>몇 번째 글자에서</b> 시작해?"에 위치 번호로 답하고, 없으면 −1(그런 위치는 없다는 표시)로 답한다. <code>startswith</code>는 "이 자리에서 이 단어로 시작해?"에 예/아니오(True/False)로 답한다.</p>
+<p>원하는 값을 꺼내는 순서는 늘 같다. ① 표시 단어의 위치를 찾는다 ② 표시 단어 길이만큼 건너뛴다 ③ 끝 표시(따옴표나 쉼표)를 찾는다 ④ 그 사이를 슬라이스로 자른다.</p>
+</div>
 <table>
   <tr><th>메서드</th><th>돌려주는 것</th><th>없을 때</th></tr>
   <tr><td><code>s.find(t)</code></td><td>t가 <b>처음 나오는 index</b></td><td><b>−1</b></td></tr>
@@ -774,6 +1011,10 @@ print("abc".find("z"))                      # -1</pre>
 
 <h4>1. DP란 ★</h4>
 <p><b>겹치는(overlapping) 하위 문제를 처음 한 번만 풀고, 답을 저장해 두었다가 다시 나오면 꺼내 쓰는 방법.</b> 교수: "very important, here, overlapping".</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>수학 숙제를 풀다가 앞에서 이미 푼 계산이 또 나왔다고 하자. 다시 계산하지 않고 <b>노트에 적어 둔 답을 베낀다.</b> 이게 DP다. 노트(memo)에 쓰는 시간과 공간이 들지만, 같은 계산이 많이 반복될수록 엄청나게 빨라진다.</p>
+<p>분할정복은 나눈 조각들이 서로 겹치지 않아서(merge sort의 왼쪽 반과 오른쪽 반) 적어 둘 이유가 없다. DP는 조각이 <b>겹치기</b> 때문에 적어 두면 이득이다.</p>
+</div>
 <table>
   <tr><th></th><th>Divide and conquer</th><th>Dynamic programming</th></tr>
   <tr><td>하위 문제</td><td><b>독립</b> (겹치지 않음)</td><td><b>겹침</b> (같은 게 또 나옴)</td></tr>
@@ -784,6 +1025,15 @@ print("abc".find("z"))                      # -1</pre>
 
 <h4>2. fib가 느린 이유와 fast_fib</h4>
 <p>L15의 fib(7) 트리에는 fib(5)가 2번, fib(4)가 3번, fib(3)이 5번 나온다. 같은 계산을 계속 반복하는 것이다. 게다가 함수 호출마다 call stack에 frame이 쌓여서 호출 자체가 비싸다. fib(120)은 5분이 넘어도 안 끝난다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>fast_fib는 들어올 때마다 맨 먼저 노트(memo)를 펼쳐 본다.</p>
+<ol>
+  <li>"fib(n) 답이 노트에 있나?" 있으면 바로 그 답을 돌려주고 끝</li>
+  <li>없으면 원래처럼 fib(n−1) + fib(n−2)로 계산</li>
+  <li>계산이 끝나면 노트에 <code>memo[n] = 답</code>으로 적고 돌려줌</li>
+</ol>
+<p>fib(6)에서 fib(3)은 처음 한 번만 계산되고, 두 번째부터는 노트에서 꺼낸다.</p>
+</div>
 <pre class="run">def fast_fib(n, memo = {}):
     if n in memo:                                # ★ 이미 푼 문제?
         return memo[n]                           # ★ 저장된 답 꺼내기
@@ -806,6 +1056,21 @@ print(fast_fib(6), fast_fib(120))</pre>
 <h4>3. 0/1 knapsack (배낭 문제)</h4>
 <p>용량을 넘지 않게 물건을 골라 <b>가치 합을 최대</b>로 만든다. 물건마다 넣거나(1) 안 넣거나(0). 전부 나열하면 부분 리스트 2ⁿ개 × 각 n → <b>O(2ⁿ·n)</b>.</p>
 <p>예제: 물건 a b c d, 가치 6 7 8 9, 무게 3 3 2 5, 용량 5. 맨 앞 물건을 <b>넣는 가지</b>와 <b>안 넣는 가지</b>로 갈라지며, 남은 물건과 남은 용량이 하위 문제가 된다. 서로 다른 가지에서 같은 하위 문제(예: 물건 c d, 용량 2)가 또 나온다. 그래서 DP를 쓸 수 있다. 답은 b, c를 넣어 <b>가치 15</b>.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>여행 가방(용량 5kg)에 물건을 골라 담는 문제다. 맨 앞 물건부터 하나씩 "넣을까, 말까?"를 정하고, 두 경우를 <b>둘 다 끝까지 해 본 뒤</b> 가치가 큰 쪽을 고른다.</p>
+<p>물건 a(가치 6, 3kg), c(가치 8, 2kg)만 있고 용량 5라면:</p>
+<pre class="out">[a, c] 용량 5
+├─ a 넣음 → [c] 용량 2 (가치 +6)
+│   ├─ c 넣음 → [] 용량 0 → 가치 8
+│   └─ c 안 넣음 → [] 용량 2 → 가치 0
+│   → 이쪽 최고 8 + 6 = 14
+└─ a 안 넣음 → [c] 용량 5
+    ├─ c 넣음 → [] 용량 3 → 가치 8
+    └─ c 안 넣음 → [] 용량 5 → 가치 0
+    → 이쪽 최고 8
+14 &gt; 8 → a, c를 넣어 가치 14</pre>
+<p>코드의 <code>chosen1, val1</code>이 "넣는 가지"의 결과, <code>chosen2, val2</code>가 "안 넣는 가지"의 결과다. 물건이 늘면 가지가 2배씩 늘어서 2ⁿ이 된다.</p>
+</div>
 <pre class="run">def max_val(sub_lst, avail):
     if sub_lst == [] or avail == 0:              # ★ base case
         return (), 0
@@ -864,6 +1129,9 @@ print(fast_max(items, 5))</pre>
 <!-- L22 -->
 <details class="lec-d" id="L22"><summary><span>L22 · 방문 순서와 깊이 출력 (HW11) <span class="sl">22회 11/20</span></span></summary>
 <p>재귀가 <b>어떤 순서로</b> 하위 문제를 방문하는지, <b>몇 번째 깊이</b>인지 화면에 찍어 보는 과제. L15의 lv 들여쓰기와 같은 방법을 fib와 knapsack에 붙였다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>재귀 호출마다 "몇 층 아래로 내려왔는지"를 level로 들고 다닌다. 자식을 부를 때 자기 level을 넘겨주면, 자식은 들어오자마자 +1 해서 한 층 더 깊어진다. 그 층수만큼 띄어 쓰면 recursion tree가 옆으로 누운 모양으로 찍힌다.</p>
+</div>
 <pre class="run">def fib_c(n, count = 0, level = -1):
     level += 1                                   # ★ 한 단계 깊어짐
     print(" " * 4 * level, "fib(%d)" % n)
@@ -891,6 +1159,10 @@ print(fib_c(4))</pre>
 <p>지금까지 한 것은 <b>procedural programming</b>이다. 로직(함수)이 중심이고, 문제를 top-down으로 쪼개 함수를 순서대로 부른다. <b>OOP</b>는 <b>객체(object)</b>가 중심이다. 객체 = <b>attributes(데이터)</b> + <b>methods(그 데이터로 하는 동작)</b>. 프로그램은 서로 상호작용하는 객체들로 이뤄진다. 먼저 어떤 객체가 필요하고 서로 어떻게 관계되는지 정한 뒤 로직을 채운다.</p>
 <p class="muted">역사: Simula 67(최초) → Smalltalk → C++, Java. Python도 OOP 언어.</p>
 
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>class는 <b>붕어빵 틀</b>, object는 그 틀로 찍어 낸 <b>붕어빵 하나하나</b>라고 생각하자. 틀은 하나지만 붕어빵은 여러 개 만들 수 있고, 붕어빵마다 속(팥, 슈크림)은 다를 수 있다. 그 속이 attribute, 붕어빵이 할 수 있는 일이 method다. (교수 비유는 케이크 레시피와 케이크)</p>
+<p>지금까지는 "함수(동작)를 순서대로 부르는" 방식(procedural)이었다. OOP는 "<b>데이터와 그 데이터로 하는 동작을 한 덩어리(객체)로</b> 묶는" 방식이다. 원 하나에 반지름(데이터)과 넓이 구하기(동작)가 같이 들어 있는 식이다.</p>
+</div>
 <h4>2. 3원칙 ★ (교수: "You should memorize")</h4>
 <table>
   <tr><th>원칙</th><th>뜻</th></tr>
@@ -900,6 +1172,13 @@ print(fib_c(4))</pre>
 </table>
 <p>셋 중 encapsulation과 inheritance가 특히 중요하다고 했다. cs1robots의 Robot도 class라서, 안을 몰라도 <code>hubo.move()</code>처럼 쓰는 법만 알면 된다. 이게 encapsulation이다.</p>
 
+<div class="easy"><b>💡 쉽게 보기</b>
+<ul>
+  <li><b>Encapsulation</b>: 자판기. 버튼만 누르면 음료가 나오고, 안의 기계 구조는 몰라도 된다. 회사가 안의 기계를 바꿔도 버튼 누르는 법이 같으면 우리는 신경 쓸 일이 없다</li>
+  <li><b>Abstraction</b>: 그렇게 안을 감춘 덕분에 "음료 자판기"라는 개념만 남는다. 캡슐로 감싸서(encapsulation) 개념을 단순하게 만든다(abstraction)</li>
+  <li><b>Inheritance</b>: 부모 레시피를 물려받고 내 것만 추가한다. "도형"이 위치와 이동을 가지면, "원"은 그걸 물려받고 반지름만 더한다</li>
+</ul>
+</div>
 <h4>3. 용어</h4>
 <table>
   <tr><th>Python</th><th>비유</th><th>뜻</th></tr>
@@ -926,6 +1205,10 @@ print(fib_c(4))</pre>
 
 circle = Circle(10.0)                            # ★ instantiation
 circle.display()</pre>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p><b>self가 헷갈리면</b> "지금 이 붕어빵"이라고 읽자. 틀(class)을 쓸 때는 어떤 붕어빵이 만들어질지 모르니 "이 붕어빵의 속 = …"이라고 <code>self.rad = rad</code>처럼 쓴다. 실제로 <code>circle1 = Circle(5)</code>, <code>circle2 = Circle(10)</code>을 만들면 self는 각각 circle1, circle2가 되어 서로 다른 rad를 갖는다.</p>
+<p><code>__init__</code>은 붕어빵이 <b>틀에서 나오는 순간 자동으로</b> 하는 일(속 채우기)이다. 우리가 직접 <code>circle.__init__()</code>이라고 부르지 않는다.</p>
+</div>
 <div class="read"><b>코드 읽기 (<code>Circle(10.0)</code>을 실행하면 일어나는 일)</b>
 <ol>
   <li>Python이 빈 Circle 객체를 하나 만든다</li>
@@ -945,6 +1228,10 @@ circle.display()</pre>
 <p>처음 버전은 <code>__init__</code>에서 넓이·둘레를 미리 계산해 <code>self.area</code>, <code>self.cir</code>에 저장했다. "반지름만 있으면 언제든 계산되니 저장하지 말자"로 바꾸면, procedural 버전은 display 함수의 매개변수가 바뀌어 <b>main도 고쳐야</b> 한다. OOP 버전은 class 안에서 두 줄을 지우고 <code>__str__</code>이 메서드를 바로 부르게만 바꾸면 되고, main은 <code>Circle(r)</code>, <code>circle.display()</code> 그대로다. 슬라이드: "No changes what-so-ever!! Why?" → 쓰는 쪽은 class 안을 모르고 쓰는 법만 알기 때문 = encapsulation.</p>
 
 <h4>6. Inheritance (상속)</h4>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>Shape(부모)은 "위치 x, y와 색, 그리고 이동하기"를 가진 기본 설계도다. Circle(자식)은 이걸 물려받고 반지름만 더한다. 그래서 Circle에 move를 다시 쓰지 않아도 원을 움직일 수 있다.</p>
+<p>함정은 <code>__init__</code>이다. 자식이 자기 <code>__init__</code>을 쓰면 "이제 객체 만들 때는 내 것만 쓸게"가 되어 부모의 <code>__init__</code>(x, y, col 채우기)이 실행되지 않는다. 그래서 자식 <code>__init__</code> 첫 줄에서 "부모님 것도 해 주세요"라고 <code>Shape.__init__(self, …)</code>를 직접 부른다.</p>
+</div>
 <pre class="run">class Shape:                                     # 부모
     def __init__(self, pos, col):
         self.x = pos[0]
@@ -988,6 +1275,10 @@ print(c.x, c.y, c.col, round(c.comp_area(), 2))</pre>
 <!-- L24 -->
 <details class="lec-d" id="L24"><summary><span>L24 · 닭 가족 애니메이션 procedural → OOP (HW12) <span class="sl">24회 11/27</span></span></summary>
 <p>같은 애니메이션을 함수 버전에서 class 버전으로 바꾸는 과제. <b>함수 하나가 class 하나</b>가 된다(create_scene → Scene, make_chicken → Chicken, make_body → Body …). 텀 프로젝트에 바로 쓰는 구조다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>Layer는 <b>투명 필름 묶음</b>이다. 닭의 몸, 날개, 눈을 각각 필름에 그려 한 묶음으로 겹치면, 묶음을 옮길 때 닭 전체가 같이 움직인다. 그러면서도 날개 필름 하나만 따로 돌릴 수 있다. 프로젝트 조건인 "몸 전체 이동 + 몸의 부분도 따로 움직임"을 이렇게 만든다.</p>
+<p><code>adjustReference</code>는 문의 <b>경첩 위치</b>를 정하는 것이다. 경첩이 문 한가운데 있으면 문이 제자리에서 빙글 돈다. 경첩을 가장자리(어깨)로 옮겨야 날개가 퍼덕이는 것처럼 보인다.</p>
+</div>
 <pre class="out">Scene ─ Ground, Sun, Family
 Family ─ Group(엄마 닭 + 병아리1, 한 Layer) , 병아리2
 Chicken ─ Layer 안에 Body, Wing, Eye, Beak, Dots</pre>
@@ -1052,6 +1343,10 @@ class Animation:
   <tr><td><code>__add__(self, other)</code></td><td><code>a + b</code></td></tr>
 </table>
 <p><b>operator overloading</b>: 같은 연산자가 타입에 따라 다른 뜻을 갖는 것. <code>+</code>는 숫자면 덧셈, 문자열이면 이어 붙이기. 자기 class에 <code>__add__</code>를 정의하면 그 객체끼리도 <code>+</code>를 쓸 수 있다.</p>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>특수 메서드는 Python과 미리 정한 <b>약속된 이름</b>이다. 우리가 <code>a + b</code>라고 쓰면 Python이 속으로 "a한테 <code>__add__</code> 있나?" 찾아서 <code>a.__add__(b)</code>를 대신 불러 준다. <code>print(a)</code>면 <code>__str__</code>, <code>a &lt; b</code>면 <code>__lt__</code>를 부른다.</p>
+<p>그래서 내가 만든 class에도 이 이름으로 메서드를 만들어 두면 <code>+</code>, <code>&lt;</code>, <code>print</code>를 숫자처럼 자연스럽게 쓸 수 있다. 같은 <code>+</code>가 숫자에선 덧셈, 문자열에선 이어 붙이기, Vector에선 좌표 더하기가 되는 것이 operator overloading이다.</p>
+</div>
 <pre class="run">class Vector:
     def __init__(self, x, y):
         self.x = x
@@ -1070,6 +1365,10 @@ print(Vector(2.5, 3.9) + Vector(1.3, 2.2))       # 3.800000, 6.100000</pre>
 </ul></div>
 
 <h4>4. Card와 Deck (case study)</h4>
+<div class="easy"><b>💡 쉽게 보기</b>
+<p>카드 한 장은 무늬(suit)와 숫자(rank) 두 정보만 있으면 된다. 둘 다 <b>숫자로 저장</b>하고(무늬 0~3, 숫자 1~13), 보여 줄 때만 이름표 리스트에서 이름을 찾아 쓴다. 숫자로 저장해야 크기 비교(<code>&lt;</code>)가 쉽기 때문이다.</p>
+<p>Deck은 카드 52장이 든 리스트를 attribute로 가진 상자다. 밖에서 리스트를 직접 만지지 않고 <code>add_card</code>, <code>count_cards</code> 같은 <b>버튼(메서드)</b>으로만 다룬다. 그게 encapsulation이고, 리스트 메서드를 겉만 감싼 이런 버튼을 veneer method(겉판)라 부른다.</p>
+</div>
 <pre class="run">class Card:
     suit_names = ["Clubs", "Diamond", "Hearts", "Spades"]   # class variable
     rank_names = [None, "Ace", "2", "3", "4", "5", "6", "7",
@@ -1183,6 +1482,7 @@ print(hand.label, hand.count_cards())            # new hand 1</pre>
     <ul>
       <li>시험 날짜 12/17은 "16주차 목요일"에서 계산한 것. 확신도 높음, LMS로 확인</li>
       <li>"나올 법한 유형", ★ 빈칸 후보, O/X 카드, 치팅페이퍼 배분은 Claude 판단. 교수가 유형을 소개하면 그쪽이 맞다</li>
+      <li>"💡 쉽게 보기"의 비유(줄 세우기, 업다운 게임, 붕어빵 틀, 자판기 등)와 "기초 다지기"는 이해를 돕기 위한 Claude 설명이다. 수업 설명과 다르게 느껴지면 수업 쪽이 맞다</li>
       <li>Lecture 14를 범위에서 뺀 것은 "not before week eight"에서 추론한 것</li>
     </ul>
     <p class="muted">근거 파일: <code>_시험-강조.md</code>, <code>수업/15~25회-요약.md</code>, 퀴즈 1·2 페이지 · 만든 날 2026-12-04</p>
