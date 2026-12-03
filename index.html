@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2c67b0">
+<title>프로그래밍1 기말고사 대시보드</title>
+<style>
+:root{--bg:#f6f4f0;--panel:#fff;--ink:#1d2127;--muted:#6a707a;--line:#e3ded5;--accent:#2c67b0;--soft:#e7eef8;--code:#efece6;--codeink:#2f343b;--ok:#2f855a;--oksoft:#eaf6ef;--bad:#c0392b;--badsoft:#fbeceb;--warn:#b7791f;--warnsoft:#fdf4e3}
+@media (prefers-color-scheme: dark){:root{--bg:#131518;--panel:#1d2025;--ink:#e8eaed;--muted:#a2a8b1;--line:#343941;--accent:#82b1ea;--soft:#1f2e42;--code:#2b3038;--codeink:#e6edf3;--ok:#5cc28a;--oksoft:#1a2a21;--bad:#ef7b6f;--badsoft:#2e1b1a;--warn:#e0a84a;--warnsoft:#2e2416}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;line-height:1.65;word-break:keep-all;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto}
+header{padding:18px 16px 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.home{font-size:.82rem;color:var(--accent);text-decoration:none;font-weight:700}
+.kicker{color:var(--muted);font-size:.78rem}
+h1{font-size:1.3rem;margin:4px 0 0}
+.dday{display:flex;align-items:stretch;gap:10px;margin:14px 0 4px}
+.dbox{flex:none;background:var(--accent);color:#fff;border-radius:16px;padding:10px 16px;text-align:center;min-width:104px}
+@media (prefers-color-scheme: dark){.dbox{color:#0f2238}}
+.dbox .n{font-size:1.9rem;font-weight:800;line-height:1.1}
+.dbox .l{font-size:.75rem;opacity:.9}
+.dinfo{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 13px;font-size:.88rem}
+.dinfo b{color:var(--accent)}
+main{padding:0 16px}
+section{display:none}
+section.on{display:block}
+h2{font-size:1.08rem;margin:20px 0 8px}
+h2 small{font-weight:400;color:var(--muted);font-size:.8rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:1rem;color:var(--accent)}
+.card ul,.card ol{margin:4px 0;padding-left:1.15em}
+.card li{margin:3px 0}
+.card p{margin:4px 0}
+.muted{color:var(--muted);font-size:.85rem}
+.note{font-size:.84rem;background:var(--warnsoft);border-left:4px solid var(--warn);border-radius:8px;padding:8px 10px;margin:8px 0}
+.claude{font-size:.84rem;background:var(--soft);border-left:4px solid var(--accent);border-radius:8px;padding:8px 10px;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--code);color:var(--codeink);padding:1px 5px;border-radius:5px;overflow-wrap:break-word}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;line-height:1.5;-webkit-overflow-scrolling:touch}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.92rem}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td.c{white-space:nowrap;font-weight:700;color:var(--accent)}
+/* 일정 */
+.tl{list-style:none;padding:0;margin:4px 0}
+.tl li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .dt{flex:none;width:86px;font-weight:700;font-size:.88rem}
+.tl .ev{flex:1;font-size:.9rem}
+.tl li.big .dt,.tl li.big .ev{color:var(--bad)}
+.tl li.past{opacity:.45}
+.tl .left{font-size:.75rem;color:var(--muted)}
+/* 범위 체크 */
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+.lec{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.lec:last-child{border-bottom:0}
+.lec input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--ok)}
+.lec .t{flex:1;font-size:.9rem}
+.lec .t b{display:block;font-size:.95rem}
+.badge{display:inline-block;font-size:.7rem;font-weight:700;border-radius:99px;padding:0 7px;margin-left:4px;vertical-align:1px}
+.b-th{background:var(--soft);color:var(--accent)}
+.b-hw{background:var(--oksoft);color:var(--ok)}
+.b-q{background:var(--warnsoft);color:var(--warn)}
+.lec.done .t b{text-decoration:line-through;color:var(--muted)}
+/* 접기 */
+details{border-top:1px solid var(--line);padding:2px 0}
+details:first-of-type{border-top:0}
+summary{font-weight:700;cursor:pointer;padding:9px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--muted);font-weight:400;flex:none}
+details[open] summary::after{content:"－"}
+summary .sl{font-size:.75rem;color:var(--muted);font-weight:400}
+.emph{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.emph:last-child{border-bottom:0}
+.emph .n{flex:none;font-size:.72rem;font-weight:800;color:var(--warn);background:var(--warnsoft);border-radius:6px;padding:1px 6px;margin-top:3px;white-space:nowrap}
+/* 카드 */
+.qbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 4px;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.qbar .grp{display:flex;gap:6px}
+.qbar button,.chipbtn{font:inherit;font-size:.8rem;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 11px}
+.qbar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.flash{min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.flash .tag{font-size:.75rem;font-weight:800;color:var(--accent);margin-bottom:6px}
+.flash .q{font-size:1.02rem}
+.ans{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--oksoft);border-left:4px solid var(--ok)}
+.ans.on{display:block}
+.ans .big{font-weight:800;color:var(--ok);font-size:1.05rem}
+.ans.x{background:var(--badsoft);border-left-color:var(--bad)}
+.ans.x .big{color:var(--bad)}
+.btns{display:flex;gap:8px;margin:10px 0}
+.btns button{flex:1;font:inherit;font-weight:700;border-radius:12px;padding:13px 6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btns .pick{font-size:1.15rem}
+.btns .know{background:var(--oksoft);color:var(--ok);border-color:transparent}
+.btns .again{background:var(--badsoft);color:var(--bad);border-color:transparent}
+.score{font-size:.82rem;color:var(--muted);text-align:center}
+/* 치팅 */
+.sheet{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.sheet:last-child{border-bottom:0}
+.sheet input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--ok)}
+.sheet .t{flex:1;font-size:.9rem}
+.sheet .t b{display:block}
+/* 아래 탭 */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{display:flex;width:100%;max-width:760px}
+nav button{flex:1;font:inherit;background:none;border:0;color:var(--muted);padding:8px 2px 9px;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button .i{font-size:1.25rem;line-height:1.2}
+nav button.on{color:var(--accent);font-weight:700}
+footer{margin:26px 0 10px;font-size:.82rem}
+footer .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+footer ul{margin:4px 0;padding-left:1.1em}
+@media (min-width:700px){body{font-size:17px} pre{font-size:.82rem}}
+@media print{nav,.btns,.qbar,.lec input,.sheet input{display:none} section{display:block!important} body{padding:0} details{display:block} details>*{display:block} .card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <span class="kicker">AIE22003 PROGRAMMING I · 기말 30%</span>
+    
+  </div>
+  <h1>기말고사 대시보드</h1>
+  <div class="dday">
+    <div class="dbox"><div class="n" id="dN">D-?</div><div class="l" id="dL">기말까지</div></div>
+    <div class="dinfo"><b>12/17(목) 18:00~20:00</b><br>범위 <b>8주차 이후</b> (Lecture 15~)<br>치팅페이퍼 A4 3장 양면 · 기출 없음</div>
+  </div>
+</header>
+
+<main>
+<!-- ============ 홈 ============ -->
+<section id="t-home" class="on">
+  <h2>시험 정보</h2>
+  <div class="card">
+    <dl class="kv">
+      <dt>날짜</dt><dd><b>12/17(목)</b>, 16주차 목요일. 중간고사(10/22)에서 8주 뒤로 계산한 날짜라 LMS 공지로 한 번 확인</dd>
+      <dt>시간</dt><dd><b>18:00~20:00</b>. 23회엔 7~9시라 했다가 25회에 <i>"Not 7 to 9, okay, 6 to 8"</i>로 바꿈</dd>
+      <dt>범위</dt><dd><b>8주차 이후~끝.</b> <i>"not before week eight"</i>. OOP 포함</dd>
+      <dt>비중</dt><dd>30% (과제와 함께 가장 큼)</dd>
+      <dt>치팅</dt><dd>중간과 같음. <b>A4 3장, 양면</b>, 무엇이든. 중간 때 TA 안내는 자필, 출력물 불가</dd>
+      <dt>기출</dt><dd><b>지난 시험지 없음.</b> 대신 교수가 문제 유형을 간단히 소개해 주겠다고 함 (아직 안 함)</dd>
+      <dt>부정</dt><dd>시험 부정은 즉시 F</dd>
+    </dl>
+    <p class="muted">근거: 23회 00:46:47~00:47:20 · 25회 01:13:50~01:14:36 · 실라버스 p.8~9</p>
+  </div>
+
+  <h2>남은 일정</h2>
+  <div class="card">
+    <ul class="tl" id="tl">
+      <li data-d="2026-12-12T18:00"><span class="dt">12/12 (토)<br><span class="left"></span></span><span class="ev">텀 프로젝트 <b>소스 코드 제출</b> 18:00까지</span></li>
+      <li data-d="2026-12-15T10:30"><span class="dt">12/15 (화)<br><span class="left"></span></span><span class="ev">텀 프로젝트 <b>발표</b> (프로그램 실행 + 이야기 설명, PPT 없음)</span></li>
+      <li data-d="2026-12-17T18:00" class="big"><span class="dt">12/17 (목)<br><span class="left"></span></span><span class="ev"><b>기말고사</b> 18:00~20:00</span></li>
+    </ul>
+  </div>
+
+  <h2>범위 지도 <small>공부한 회차에 체크 (이 폰에만 저장)</small></h2>
+  <div class="card">
+    <div class="muted" id="progT">0 / 11</div>
+    <div class="prog"><i id="progB"></i></div>
+    <div id="lecList"></div>
+    <p class="muted" style="margin-top:8px">Lecture 14(7주차)는 범위 밖으로 봄. 교수가 "not before week eight"라고 했고 14는 7주차 수업이다.</p>
+  </div>
+
+  <h2>교수가 강조한 것 <small>중간고사 이후만</small></h2>
+  <div class="card" id="emphList"></div>
+
+  <h2>나올 법한 유형 <small>Claude 판단</small></h2>
+  <div class="card">
+    <div class="claude">교수가 아직 유형을 안 알려 줬다. 아래는 중간고사 기출과 퀴즈 두 번의 실제 출제를 보고 Claude가 짐작한 것이다. 교수가 유형을 소개하면 그쪽이 맞다.</div>
+    <ul>
+      <li><b>T/F, 서술</b>: 중간고사는 슬라이드 문장을 거의 그대로 썼다. 복잡도, OOP 3원칙, DP vs 분할정복, sort vs sorted 같은 정의 문장</li>
+      <li><b>코드 빈 줄 채우기</b>: 퀴즈 1·2 모두 이 형식. 재귀 호출 줄, 핵심 갱신식, memo 줄이 비었다</li>
+      <li><b>출력 추적</b>: 중간 기출의 local/global 추적처럼, 정렬 단계별 결과, MaxTail 표, recursion tree 방문 순서</li>
+      <li><b>class 코드</b>: OOP는 퀴즈에 안 나왔으니 기말이 첫 출제. <code>__init__</code>, <code>self</code>, <code>__str__</code>, 상속의 <code>Shape.__init__(self, …)</code></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 개념 ============ -->
+<section id="t-concept">
+  <h2>복잡도 한 장 ★</h2>
+  <div class="card">
+    <table>
+      <tr><th>알고리즘</th><th>복잡도</th><th>한 줄 이유</th></tr>
+      <tr><td>sequential search</td><td class="c">O(n)</td><td>최악 n번. 정렬돼 있어도 최악은 n</td></tr>
+      <tr><td>binary search</td><td class="c">O(log n)</td><td>비교마다 절반. <b>정렬 필수</b></td></tr>
+      <tr><td>selection / bubble</td><td class="c">O(n²)</td><td>(n−1)n/2번 비교</td></tr>
+      <tr><td>merge sort</td><td class="c">O(n log n)</td><td>log n 라운드 × 라운드마다 n</td></tr>
+      <tr><td>최대부분합 brute force</td><td class="c">O(n³)</td><td>for 세 겹. 공간은 O(n)</td></tr>
+      <tr><td>최대부분합 incremental</td><td class="c">O(n²)</td><td>for 두 겹, 원소 하나만 더함</td></tr>
+      <tr><td>최대부분합 분할정복</td><td class="c">O(n log n)</td><td>merge sort와 같은 구조</td></tr>
+      <tr><td>최대부분합 DP</td><td class="c">O(n)</td><td>한 번 훑기 (MaxTail, MaxSoFar)</td></tr>
+      <tr><td>fib (재귀)</td><td class="c">O(fib(n))</td><td>호출 수 ≈ fib(n)</td></tr>
+      <tr><td>knapsack 전부 나열</td><td class="c">O(2ⁿ·n)</td><td>부분 리스트 2ⁿ개 × n</td></tr>
+    </table>
+    <p class="muted">빠른 순서: O(log n) &gt; O(n) &gt; O(n log n) &gt; O(n²) &gt; O(n³) &gt; O(2ⁿ)</p>
+  </div>
+
+  <h2>회차별 개념 <small>눌러서 펼치기</small></h2>
+  <div class="card">
+    <details><summary><span>L15 · 정렬, Big O, 재귀 <span class="sl">15회 10/27</span></span></summary>
+      <ul>
+        <li><code>L.sort()</code>는 원본을 바꾸고 <b>None</b>을 돌려준다. <code>sorted(x)</code>는 원본 그대로, 새 <b>list</b>를 돌려준다(tuple, dict를 넣어도 list. dict는 key만)</li>
+        <li><b>Big O</b>: 비교 횟수 식에서 계수와 낮은 차수를 버린 것. (n−1)n/2 → O(n²)</li>
+        <li><b>selection</b>: 맨 앞 <code>L[start]</code>와 뒤를 하나씩 비교, 더 작으면 바로 맞바꿈. [5,9,4,7,3] 1단계 → [3,9,5,7,4]</li>
+        <li><b>bubble</b>: 아래 끝에서 위로 이웃끼리 비교, 위가 크면 바꿈. 1라운드 → [3,5,9,4,7]</li>
+        <li>둘 다 5개면 비교 4+3+2+1 = 10번</li>
+        <li><b>재귀</b> = base case(바로 답, 멈춤) + recursive case(더 작은 문제로 자기 호출). base case가 없으면 끝없이 호출</li>
+        <li>fib: 1, 1, 2, 3, 5, 8 → fib(6) = 8. recursion tree는 <b>왼쪽 가지를 끝까지 먼저</b> 방문</li>
+        <li>회문 재귀: <code>s[0] == s[-1] and is_palin(s[1:-1])</code>, 길이 1 이하면 True</li>
+      </ul>
+    </details>
+    <details><summary><span>L16 · HW8 비교 함수, 회문표, 가게 <span class="sl">16회 10/30</span></span></summary>
+      <ul>
+        <li><b>함수를 인자로 넘기기</b>: <code>bubble_sort(L, func)</code>에서 <code>if func(L[i1], L[i2]):</code>. 10회 higher order function과 같은 원리</li>
+        <li><code>cmp_names</code>: <code>split(" ")</code> → 성 비교, 같으면 이름 비교(tie-breaker)</li>
+        <li>회문 요약표: 재귀 <code>palin</code> + 길이 내림차순 출력</li>
+        <li>가게 프로그램: list 버전(try/except, join) → <b>dictionary 버전</b>으로 바꾸기</li>
+      </ul>
+    </details>
+    <details><summary><span>L17 · 분할정복, 탐색, merge sort <span class="sl">17회 11/3</span></span></summary>
+      <ul>
+        <li><b>divide and conquer</b>: 나누고, 따로 풀고, 합친다. binary search, merge sort</li>
+        <li><b>sequential</b>: 하나씩, 없으면 -1. O(n)</li>
+        <li><b>binary</b>: mid = (low+high)//2. 크면 <code>mid + 1</code>, 작으면 <code>mid - 1</code> (mid는 이미 봤으니 뺀다)</li>
+        <li><code>if low == mid: return False</code>: 왼쪽으로 가야 하는데 남은 게 없을 때. 교수 "Why this?", "very important"</li>
+        <li>n/2^k = 1 → k = log₂ n → O(log n)</li>
+        <li><b>merge sort</b>: 길이 0·1이면 그대로(base), 반으로 나눠 각각 정렬 후 merge</li>
+        <li><b>merge</b>: 두 리스트 맨 앞끼리 비교해 작은 쪽을 넣고, 한쪽이 바닥나면 나머지를 그대로 붙임. 비교 최대 n−1</li>
+      </ul>
+    </details>
+    <details><summary><span>L18 · 환율 데이터 분석, 그래프 <span class="sl">18회 영상</span></span></summary>
+      <ul>
+        <li><code>line.split()</code>으로 날짜와 값, <code>date1.split("/")</code>로 연·월·일</li>
+        <li>날짜 정수: <code>10000*yr + 100*mh + dy</code> → 20090511. 정수 크기 순 = 날짜 순</li>
+        <li>환율 뒤집기 <code>round(1.0 / value)</code> (USD per KRW → KRW per USD)</li>
+        <li>연평균: <code>start &lt; d &lt; end</code>, start = yr*10000, end = (yr+1)*10000</li>
+        <li>★ 그래프 <code>h - y</code>: cs1media 원점은 <b>왼쪽 위</b>라 위아래를 뒤집는다. <code>x</code>, <code>x+1</code> 두 줄은 선을 굵게</li>
+        <li>★ index table: <code>inx_tb[k]</code> = 1994+k년 첫 자료의 index. <code>inx_tb[0]</code> = 0</li>
+      </ul>
+    </details>
+    <details><summary><span>L19 · 최대 부분합 4가지 <span class="sl">19회 11/10</span></span></summary>
+      <ul>
+        <li>X = [31, −41, 59, 26, −53, 58, 97, −93, −23, 84] → 답 X[2:7], 합 <b>187</b></li>
+        <li>부분 수열은 <b>연속</b>. 모두 음수면 답 0</li>
+        <li>① brute force O(n³) → ② incremental O(n²) (<code>sum = sum + X[U-1]</code>) → ③ 분할정복 O(n log n) → ④ DP O(n)</li>
+        <li>③: 답 = max(MaxL, MaxR, MaxM), MaxM = MaxML + MaxMR (가운데 걸친 것)</li>
+        <li>④: <code>MaxTail = max(0, MaxTail + X[i])</code>, <code>MaxSoFar = max(MaxSoFar, MaxTail)</code></li>
+      </ul>
+    </details>
+    <details><summary><span>L20 · CSV, 기온, HTML 파싱 <span class="sl">20회 11/13</span></span></summary>
+      <ul>
+        <li><code>f.readline()</code>을 for 앞에 한 번 → 첫 줄(head) 건너뜀</li>
+        <li><code>strip('"')</code>로 따옴표 제거. 이름에 쉼표가 있으면 <code>split(",")</code> 조각이 5개 → index가 하나씩 밀림</li>
+        <li>country code로 재귀 merge sort, 재귀 binary search, dictionary(key = code)</li>
+        <li>★ <code>find</code>는 위치(index, 없으면 −1), <code>startswith</code>는 True/False. <code>line[a : line.find(...)]</code> 슬라이스</li>
+      </ul>
+    </details>
+    <details><summary><span>L21 · Dynamic programming <span class="sl">21회 11/17</span></span></summary>
+      <ul>
+        <li>★ DP = <b>겹치는(overlapping)</b> 하위 문제를 한 번만 풀고 저장해 다시 씀. 분할정복은 <b>독립</b> 하위 문제</li>
+        <li><b>time-space trade-off</b>: 메모리를 써서 시간을 아낀다 ("Investing space for time efficiency")</li>
+        <li>재귀가 비싼 이유: 호출마다 call stack에 frame</li>
+        <li>fast_fib: <code>n in memo</code>면 꺼내고, 아니면 계산 후 <code>memo[n] = result</code></li>
+        <li>0/1 knapsack: 맨 앞 물건을 넣는다/안 넣는다로 갈라짐. 무거우면 안 넣는 쪽만. 예제 답 b, c 가치 15</li>
+        <li>fast_max memo key = <code>(len(sub_lst), avail)</code>. n=40에서 290,235,654번 → 1,379번 호출</li>
+      </ul>
+    </details>
+    <details><summary><span>L22 · 방문 순서와 깊이 출력 <span class="sl">22회 11/20</span></span></summary>
+      <ul>
+        <li><code>level</code>: 깊이 = 들여쓰기(<code>" " * 4 * level</code>). 처음 −1, 들어오자마자 +1</li>
+        <li><code>count</code>: 재귀 호출 수. knapsack 10 vs fast 8, fib(7) 12 vs fast 5</li>
+        <li>fast 버전은 이미 푼 하위 문제를 "Already solved / computed" 한 줄로 끝냄</li>
+      </ul>
+    </details>
+    <details><summary><span>L23 · OOP 기초, 캡슐화, 상속 <span class="sl">23회 11/24</span></span></summary>
+      <ul>
+        <li>★ <b>3원칙(외우기)</b>: encapsulation(정보 숨기기, 알약 캡슐), abstraction(세부를 감춰 개념을 분명히, encapsulation으로 이룸), inheritance(부모 것을 물려받음)</li>
+        <li>객체 = attributes(데이터) + methods(동작). procedural은 로직(함수) 중심</li>
+        <li>class = 레시피·설계도, object(instance) = 케이크, attribute = 재료, method = 오븐</li>
+        <li><b>instantiation</b>: <code>Circle(r, PI)</code>로 객체 만들기. <code>__init__</code>이 자동 실행, <code>self</code> = 만들어진 객체 자신</li>
+        <li><code>__str__</code>: <code>print(객체)</code> 할 때 불림</li>
+        <li>class variable: 모든 객체가 공유, <code>Circle.PI</code>처럼 class 이름을 붙여야 함</li>
+        <li>★ class 안을 바꿔도 main은 그대로 ("No changes what-so-ever!! Why?" → encapsulation)</li>
+        <li>★ 자식이 <code>__init__</code>을 만들면 부모 것을 <b>override</b>. 그래서 <code>Shape.__init__(self, …)</code>를 직접 불러야 x, y, col이 생김</li>
+        <li>multi-level inheritance: Person → HGU person → Student → Undergraduate</li>
+      </ul>
+    </details>
+    <details><summary><span>L24 · 닭 가족 procedural → OOP <span class="sl">24회 11/27</span></span></summary>
+      <ul>
+        <li>함수 하나 → class 하나 (create_scene → Scene, make_chicken → Chicken …). 애니메이션은 똑같아야 함</li>
+        <li>Layer로 몸 부분을 묶고, 날개는 따로 돌린다</li>
+        <li>★ <code>adjustReference(-5, -5)</code>: Ellipse 기준점은 가운데라, 왼쪽 위로 옮겨 어깨 쪽을 축으로 퍼덕이게</li>
+        <li>depth 작을수록 앞(날개 19가 몸 20을 덮음). <code>move</code>는 상대 이동, <code>moveTo</code>는 절대 위치</li>
+        <li><code>canvas.wait()</code>: 끝나도 창을 바로 닫지 않고 클릭을 기다림</li>
+        <li>하늘은 canvas 배경색일 뿐이라 class로 안 만듦</li>
+      </ul>
+    </details>
+    <details><summary><span>L25 · 특수 메서드, 카드, Hand(Deck) <span class="sl">25회 12/1</span></span></summary>
+      <ul>
+        <li>모든 데이터는 객체. <code>type(10)</code> → <code>&lt;class 'int'&gt;</code>. built-in type과 user-defined type</li>
+        <li>★ <code>class Point: pass</code> 후 <code>point.x = 5.9</code>: 에러는 없지만 <b>encapsulation 위반이라 비권장</b>. <code>len(deck.cards)</code>도 비권장 → <code>deck.count_cards()</code></li>
+        <li>instance variable(객체마다) vs class variable(공유)</li>
+        <li>특수 메서드: <code>__init__</code> 생성 · <code>__str__</code> print · <code>__lt__</code> <code>a &lt; b</code> · <code>__add__</code> <code>a + b</code></li>
+        <li>★ <b>operator overloading</b>: 같은 연산자가 타입마다 다른 뜻(<code>+</code>는 숫자 덧셈, 문자열 이어 붙이기)</li>
+        <li>Card: suit 0~3, rank 1~13, <code>__lt__</code>는 무늬 먼저, 같으면 숫자. Deck은 52장</li>
+        <li><b>veneer methods</b>: 리스트 메서드를 겉만 감싼 것 (<code>pop_card</code>, <code>add_card</code>, <code>shuffle</code>, <code>sort</code>)</li>
+        <li>★ <code>Hand(Deck)</code>는 <code>Deck.__init__</code>을 <b>일부러 안 부름</b>(부르면 손에 52장). count_cards 등은 물려받음</li>
+        <li>상속 장점: 재사용, 부모를 안 고치고 자식에서 바꿈. 단점: 메서드가 어디서 왔는지 찾기 어려워 <b>읽기 어려움</b>, 상속 없이도 할 수 있음</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 코드 ============ -->
+<section id="t-code">
+  <h2>외울 코드 <small>★ = 빈칸 후보 (Claude 판단)</small></h2>
+  <p class="muted">코드가 가로로 길면 옆으로 밀어서 봅니다. 모든 코드는 실제로 돌려 결과를 확인했습니다.</p>
+  <div class="card">
+    <details><summary><span>selection sort <span class="sl">L15 p.10</span></span></summary>
+<pre class="run">def selection_sort(L):
+    start = 0
+    end = len(L)
+    while start &lt; end - 1:                       # ★
+        for i in range(start + 1, end):          # ★
+            if L[i] &lt; L[start]:                  # ★
+                L[start], L[i] = L[i], L[start]  # ★
+        start += 1
+    return L</pre></details>
+    <details><summary><span>bubble sort <span class="sl">L15 p.16</span></span></summary>
+<pre class="run">def bubble_sort(L):
+    end = len(L)
+    for start in range(end - 1):                 # ★ 라운드 n-1번
+        for j in range(end - 1 - start):         # ★
+            i1 = (end - 1) - (j + 1)             # ★ 위
+            i2 = (end - 1) - j                   # ★ 아래
+            if L[i1] &gt; L[i2]:
+                L[i1], L[i2] = L[i2], L[i1]
+    return L</pre></details>
+    <details><summary><span>binary search (재귀) <span class="sl">L17 p.12</span></span></summary>
+<pre class="run">def b_search(L, q, low, high):
+    if low == high:                              # ★ base case
+        return L[low] == q
+    mid = (low + high) // 2                      # ★ 퀴즈1 출제
+    if L[mid] == q:
+        return True
+    elif L[mid] &lt; q:
+        return b_search(L, q, mid + 1, high)     # ★ 퀴즈1 출제
+    else:
+        if low == mid:                           # ★ Why this?
+            return False
+        else:
+            return b_search(L, q, low, mid - 1)  # ★ 퀴즈1 출제</pre></details>
+    <details><summary><span>merge sort, merge <span class="sl">L17 p.15·17</span></span></summary>
+<pre class="run">def merge_sort(L):
+    if len(L) &lt; 2:                               # ★ base case
+        return L[:]
+    mid = len(L) // 2
+    left = merge_sort(L[:mid])                   # ★
+    right = merge_sort(L[mid:])                  # ★
+    return merge(left, right)
+
+def merge(left, right):
+    result = []
+    i, j = 0, 0
+    while i &lt; len(left) and j &lt; len(right):     # ★
+        if left[i] &lt; right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    while i &lt; len(left):                         # ★ 남은 것 붙이기
+        result.append(left[i])
+        i += 1
+    while j &lt; len(right):
+        result.append(right[j])
+        j += 1
+    return result</pre></details>
+    <details><summary><span>최대 부분합 ② incremental, ④ DP <span class="sl">L19</span></span></summary>
+<pre class="run">X = [31, -41, 59, 26, -53, 58, 97, -93, -23, 84]
+
+# ② incremental O(n^2)
+n = len(X)
+MaxSoFar = 0
+for L in range(n):
+    sum = 0                                      # ★ U 루프 밖
+    for U in range(L+1, n+1):
+        sum = sum + X[U-1]                       # ★
+        if MaxSoFar &lt; sum:
+            MaxL, MaxU, MaxSoFar = L, U, sum
+
+# ④ dynamic programming O(n)
+def max_sub_dp(X):
+    MaxTail = 0
+    MaxSoFar = 0
+    for i in range(len(X)):
+        MaxTail = max(0, MaxTail + X[i])         # ★
+        MaxSoFar = max(MaxSoFar, MaxTail)        # ★
+    return MaxSoFar</pre>
+    <p class="muted">brute force(O(n³))는 incremental에서 <code>sum = 0</code>을 U 루프 안으로 넣고, <code>for i in range(L, U): sum = sum + X[i]</code>로 매번 처음부터 더한 것.</p></details>
+    <details><summary><span>최대 부분합 ③ 분할정복 <span class="sl">L19 p.20~22</span></span></summary>
+<pre class="run">def comp_MaxML(X, low, high):
+    sum = 0
+    MaxML = 0
+    for i in range(high, low-1, -1):             # ★ 거꾸로
+        sum = sum + X[i]
+        if sum &gt; MaxML:
+            MaxML = sum
+    return MaxML
+
+def comp_MaxMR(X, low, high):
+    sum = 0
+    MaxMR = 0
+    for i in range(low, high+1):
+        sum = sum + X[i]
+        if sum &gt; MaxMR:
+            MaxMR = sum
+    return MaxMR
+
+def max_sub(X, lower, upper):
+    if lower == upper:                           # ★ base case
+        return max(0, X[lower])
+    m = (lower + upper) // 2
+    MaxL = max_sub(X, lower, m)                  # ★
+    MaxR = max_sub(X, m+1, upper)                # ★
+    MaxML = comp_MaxML(X, lower, m)
+    MaxMR = comp_MaxMR(X, m+1, upper)
+    MaxM = max(0, MaxML + MaxMR)                 # ★
+    return max(MaxL, MaxR, MaxM)                 # ★</pre>
+    <div class="note">슬라이드는 정의를 <code>comp_MaxML(low, high, X)</code>로 쓰고 부를 때는 X를 맨 앞에 넣는다(그대로 치면 에러). 여기서는 정의를 부르는 쪽에 맞췄다. 시험 빈칸이 슬라이드 모양이면 정의 쪽은 <code>(low, high, X)</code>일 수 있다.</div></details>
+    <details><summary><span>fib, fast_fib <span class="sl">L21 p.5·7</span></span></summary>
+<pre class="run">def fib(n):
+    if n == 1 or n == 2:
+        return 1
+    return fib(n - 1) + fib(n - 2)
+
+def fast_fib(n, memo = {}):
+    if n in memo:                                # ★ 이미 푼 문제?
+        return memo[n]                           # ★
+    if n == 1 or n == 2:
+        return 1
+    result = fast_fib(n-1, memo) + fast_fib(n-2, memo)   # ★
+    memo[n] = result                             # ★ 저장
+    return result</pre></details>
+    <details><summary><span>0/1 knapsack max_val, fast_max <span class="sl">L21 p.13</span></span></summary>
+<pre class="run">def max_val(sub_lst, avail):
+    if sub_lst == [] or avail == 0:              # ★ base case
+        return (), 0
+    nextitem = sub_lst[0]                        # (이름, 가치, 무게)
+    if nextitem[2] &lt;= avail:                     # ★ 넣을 수 있으면
+        chosen1, val1 = max_val(sub_lst[1:], avail - nextitem[2])  # ★ 넣는다
+        chosen1 = chosen1 + (nextitem,)          # ★ 쉼표 필수
+        val1 += nextitem[1]                      # ★
+        chosen2, val2 = max_val(sub_lst[1:], avail)                 # ★ 안 넣는다
+        if val1 &gt; val2:
+            result = chosen1, val1
+        else:
+            result = chosen2, val2
+    else:
+        result = max_val(sub_lst[1:], avail)     # ★ 무거우면 안 넣는 쪽만
+    return result
+
+def fast_max(sub_lst, avail, memo = {}):
+    if (len(sub_lst), avail) in memo:            # ★ key
+        return memo[(len(sub_lst), avail)]
+    if sub_lst == [] or avail == 0:
+        return (), 0
+    nextitem = sub_lst[0]
+    if nextitem[2] &lt;= avail:
+        chosen1, val1 = fast_max(sub_lst[1:], avail - nextitem[2], memo)
+        chosen1 = chosen1 + (nextitem,)
+        val1 += nextitem[1]
+        chosen2, val2 = fast_max(sub_lst[1:], avail, memo)
+        if val1 &gt; val2:
+            result = chosen1, val1
+        else:
+            result = chosen2, val2
+    else:
+        result = fast_max(sub_lst[1:], avail, memo)
+    memo[(len(sub_lst), avail)] = result         # ★ 저장
+    return result</pre>
+    <p class="muted">공통 뼈대: ① memo에 있으면 꺼내기 → ② 계산 → ③ memo에 저장</p></details>
+    <details><summary><span>class Circle, class variable <span class="sl">L23 p.10~16</span></span></summary>
+<pre class="run">class Circle:
+    PI = 3.14                                    # class variable
+    def __init__(self, rad):                     # ★ 만들 때 자동 실행
+        self.rad = rad                           # ★ instance variable
+    def __str__(self):                           # ★ print(객체)
+        return "(%6.2f %6.2f %6.2f)" % (self.rad, self.comp_area(), self.comp_cir())
+    def comp_area(self):
+        return Circle.PI * self.rad ** 2         # ★ Circle.PI
+    def comp_cir(self):
+        return 2 * Circle.PI * self.rad
+    def display(self):
+        print(self)                              # → __str__
+
+circle = Circle(10.0)                            # ★ instantiation
+circle.display()                                 # = Circle.display(circle)</pre></details>
+    <details><summary><span>상속 Shape → Circle, Rectangle <span class="sl">L23 p.22~25</span></span></summary>
+<pre class="run">class Shape:
+    def __init__(self, pos, col):
+        self.x = pos[0]
+        self.y = pos[1]
+        self.col = col
+    def move(self, delta):
+        self.x += delta[0]
+        self.y += delta[1]
+
+class Circle(Shape):                             # ★ 괄호 = 부모
+    PI = 3.14
+    def __init__(self, ps, colr, rad):
+        Shape.__init__(self, ps, colr)           # ★ 부모 __init__ 직접 호출
+        self.rad = rad
+    def comp_area(self):
+        return Circle.PI * self.rad ** 2
+
+class Rectangle(Shape):
+    def __init__(self, pst, color, width, height):
+        Shape.__init__(self, pst, color)
+        self.width = width
+        self.height = height
+    def comp_area(self):
+        return self.width * self.height
+
+c = Circle((0, 0), "red", 2)
+c.move((3, 4))                                   # move는 물려받음</pre></details>
+    <details><summary><span>__lt__, __add__, Card, Hand(Deck) <span class="sl">L25</span></span></summary>
+<pre class="run">class Vector:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __add__(self, other):                    # ★ a + b
+        return Vector(self.x + other.x, self.y + other.y)
+
+class Card:
+    suit_names = ["Clubs", "Diamond", "Hearts", "Spades"]
+    rank_names = [None, "Ace", "2", "3", "4", "5", "6", "7",
+                  "8", "9", "10", "Jack", "Queen", "King"]
+    def __init__(self, suit=0, rank=1):
+        self.suit = suit
+        self.rank = rank
+    def __str__(self):
+        return "%s of %s" % (Card.rank_names[self.rank],
+                             Card.suit_names[self.suit])
+    def __lt__(self, other):                     # ★ a &lt; b
+        if self.suit &lt; other.suit: return True   # 무늬 먼저
+        if self.suit &gt; other.suit: return False
+        return self.rank &lt; other.rank            # 같으면 숫자
+
+class Deck:
+    def __init__(self):
+        self.cards = []
+        for suit in range(4):
+            for rank in range(1, 14):
+                self.cards.append(Card(suit, rank))
+    def count_cards(self):                       # veneer method
+        return len(self.cards)
+    def add_card(self, card):
+        self.cards.append(card)
+
+class Hand(Deck):
+    def __init__(self, label=" "):
+        self.cards = []                          # ★ Deck.__init__ 안 부름
+        self.label = label</pre>
+    <p class="muted">슬라이드 rank_names는 "Two", "Three"처럼 영어 단어다. 여기서는 짧게 숫자로 썼다.</p></details>
+    <details><summary><span>파일 읽기, 날짜 정수 <span class="sl">L18 handout</span></span></summary>
+<pre>def read_year(yr, data):
+    fname = "data/%d.txt" % yr
+    f = open(fname, "r")
+    for line in f:
+        date1, value1 = line.split()
+        value = round(1.0 / float(value1))
+        ys, ms, ds = date1.split("/")
+        date = 10000 * int(ys) + 100 * int(ms) + int(ds)   # ★
+        data.append((date, value))
+    f.close()
+    return data</pre></details>
+  </div>
+</section>
+
+<!-- ============ 카드 ============ -->
+<section id="t-cards">
+  <h2>O/X 카드 <small>Claude가 만든 예상 문제</small></h2>
+  <div class="qbar">
+    <span id="cPos">1 / 1</span>
+    <span class="grp">
+      <button id="fAll" class="on" type="button">전체</button>
+      <button id="fBad" type="button">다시 볼 것</button>
+      <button id="fShuf" type="button">섞기</button>
+    </span>
+  </div>
+  <div class="card flash">
+    <div class="tag" id="cTag"></div>
+    <div class="q" id="cQ"></div>
+    <div class="ans" id="cA"><span class="big" id="cAB"></span> <span id="cAT"></span></div>
+  </div>
+  <div class="btns" id="pickBtns">
+    <button class="pick" type="button" data-p="O">O</button>
+    <button class="pick" type="button" data-p="X">X</button>
+  </div>
+  <div class="btns" id="nextBtns" style="display:none">
+    <button class="again" type="button" id="bAgain">다시 볼래요</button>
+    <button class="know" type="button" id="bKnow">알아요 →</button>
+  </div>
+  <div class="score" id="cScore"></div>
+  <p style="text-align:center"><button class="chipbtn" id="cReset" type="button">기록 지우기</button></p>
+</section>
+
+<!-- ============ 치팅 ============ -->
+<section id="t-sheet">
+  <h2>치팅페이퍼 6면 계획 <small>Claude 제안</small></h2>
+  <div class="claude">A4 3장 양면 = 6면, 자필. 손으로 쓰는 과정이 공부라서 "코드 + 복잡도 + 함정"을 면마다 나눴다. 다 쓴 면에 체크하세요(이 폰에만 저장). 순서와 배분은 바꿔도 된다.</div>
+  <div class="card" id="sheetList"></div>
+  <h2>함정 모음 <small>틀리기 쉬운 것</small></h2>
+  <div class="card">
+    <div class="emph"><span class="n">1</span><span><code>L.sort()</code>의 반환값은 None. <code>x = L.sort()</code> 하면 x는 None</span></div>
+    <div class="emph"><span class="n">2</span><span>binary search는 정렬된 리스트에만. 정렬돼도 sequential은 O(n)</span></div>
+    <div class="emph"><span class="n">3</span><span>DP는 겹치는 하위 문제, 분할정복은 독립 하위 문제. 반대로 쓰기 쉬움</span></div>
+    <div class="emph"><span class="n">4</span><span>brute force 최대부분합은 시간 O(n³)이지만 공간은 O(n)</span></div>
+    <div class="emph"><span class="n">5</span><span><code>chosen1 + (nextitem,)</code>의 쉼표. 없으면 tuple이 아님</span></div>
+    <div class="emph"><span class="n">6</span><span>class variable은 <code>Circle.PI</code>. 그냥 <code>PI</code>는 에러</span></div>
+    <div class="emph"><span class="n">7</span><span>자식 <code>__init__</code>이 부모 것을 덮어씀. Circle(Shape)은 <code>Shape.__init__(self, …)</code>를 불러야 하고, Hand(Deck)는 일부러 안 부름</span></div>
+    <div class="emph"><span class="n">8</span><span>밖에서 <code>point.x = 5.9</code>는 에러가 아니라 "비권장"(encapsulation 위반)</span></div>
+    <div class="emph"><span class="n">9</span><span>cs1media, cs1graphics 원점은 왼쪽 위. y가 커지면 아래로</span></div>
+    <div class="emph"><span class="n">10</span><span>슬라이드 오타: L19 comp_MaxML 인자 순서, L22 p.10·L25 p.17·19 콜론 누락, L24 <code>get_amin_data</code></span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="box">
+    <b>📌 수업 밖에서 보충한 부분</b>
+    <ul>
+      <li>시험 날짜 12/17은 "16주차 목요일"에서 계산한 것. 확신도 높음, LMS로 확인</li>
+      <li>"나올 법한 유형", ★ 빈칸 후보, O/X 카드, 치팅페이퍼 배분은 Claude 판단. 교수가 유형을 소개하면 그쪽이 맞다</li>
+      <li>Lecture 14를 범위에서 뺀 것은 "not before week eight"에서 추론한 것</li>
+    </ul>
+    <p class="muted">근거 파일: <code>_시험-강조.md</code>, <code>수업/15~25회-요약.md</code>, 퀴즈 1·2 페이지 · 만든 날 2026-12-04</p>
+  </div>
+</footer>
+</main>
+</div>
+
+<nav><div class="in">
+  <button class="on" data-t="t-home" type="button"><span class="i">🏠</span>홈</button>
+  <button data-t="t-concept" type="button"><span class="i">📚</span>개념</button>
+  <button data-t="t-code" type="button"><span class="i">⌨️</span>코드</button>
+  <button data-t="t-cards" type="button"><span class="i">🃏</span>O/X</button>
+  <button data-t="t-sheet" type="button"><span class="i">📝</span>치팅</button>
+</div></nav>
+
+<script>
+(function(){
+var KEY = "p1-final-v1";
+var st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { st = {}; }
+st.lec = st.lec || {}; st.sheet = st.sheet || {}; st.card = st.card || {};
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }
+
+/* D-day */
+var exam = new Date("2026-12-17T18:00:00+09:00");
+function dayNum(d){ var k = new Date(d.getTime() + 9*3600*1000); return Math.floor(k.getTime() / 86400000); }
+function ddayText(target){
+  var now = new Date(), diff = dayNum(target) - dayNum(now);
+  if (diff > 0) return "D-" + diff;
+  if (diff === 0) return "D-DAY";
+  return "끝";
+}
+var dN = document.getElementById("dN"), dL = document.getElementById("dL");
+dN.textContent = ddayText(exam);
+var ms = exam - new Date();
+if (ms > 0 && ms < 86400000) { dL.textContent = Math.floor(ms/3600000) + "시간 " + Math.floor(ms%3600000/60000) + "분 남음"; }
+else if (ms <= 0) { dL.textContent = "시험 끝"; }
+document.querySelectorAll("#tl li").forEach(function(li){
+  var t = new Date(li.getAttribute("data-d") + ":00+09:00");
+  var s = ddayText(t);
+  li.querySelector(".left").textContent = s;
+  if (s === "끝") li.classList.add("past");
+});
+
+/* 탭 */
+var tabs = document.querySelectorAll("nav button");
+function showTab(id){
+  tabs.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-t") === id); });
+  document.querySelectorAll("main section").forEach(function(s){ s.classList.toggle("on", s.id === id); });
+  window.scrollTo(0, 0);
+  try { history.replaceState(null, "", "#" + id.slice(2)); } catch(e) {}
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-t")); }); });
+var h0 = "t-" + location.hash.slice(1);
+if (location.hash && document.getElementById(h0)) showTab(h0);
+
+/* 범위 지도 */
+var LEC = [
+  ["15","L15 정렬·Big O·재귀","sort/sorted, selection, bubble, 재귀, fib, 회문","th","Q1"],
+  ["16","L16 HW8","비교 함수 넘기기, 회문 요약표, 가게(list→dict)","hw",""],
+  ["17","L17 분할정복·탐색·merge sort","sequential, binary, merge sort/merge","th","Q1"],
+  ["18","L18 환율 데이터","split, 날짜 정수, 평균, h − y 그래프, index table","hw",""],
+  ["19","L19 최대 부분합","4방법 O(n³)→O(n²)→O(n log n)→O(n)","th","Q2"],
+  ["20","L20 CSV·기온·HTML","readline, strip, 쉼표 이름, find, startswith","hw",""],
+  ["21","L21 Dynamic programming","overlapping, fast_fib, knapsack, fast_max","th","Q2"],
+  ["22","L22 방문 순서 출력","level 들여쓰기, count, Already solved","hw",""],
+  ["23","L23 OOP 기초","3원칙★, class/object, __init__, self, 상속","th",""],
+  ["24","L24 닭 가족 OOP","procedural→class, Layer, adjustReference","hw",""],
+  ["25","L25 특수 메서드·카드","__str__ __lt__ __add__, Card, Deck, Hand","th",""]
+];
+var lecList = document.getElementById("lecList");
+LEC.forEach(function(r){
+  var d = document.createElement("label");
+  d.className = "lec";
+  var b = r[3] === "th" ? '<span class="badge b-th">이론</span>' : '<span class="badge b-hw">과제</span>';
+  if (r[4]) b += '<span class="badge b-q">' + (r[4] === "Q1" ? "퀴즈1" : "퀴즈2") + '</span>';
+  d.innerHTML = '<input type="checkbox"><span class="t"><b>' + r[1] + b + '</b>' + r[2] + '</span>';
+  var cb = d.querySelector("input");
+  cb.checked = !!st.lec[r[0]];
+  d.classList.toggle("done", cb.checked);
+  cb.addEventListener("change", function(){ st.lec[r[0]] = cb.checked; d.classList.toggle("done", cb.checked); save(); prog(); });
+  lecList.appendChild(d);
+});
+function prog(){
+  var n = LEC.filter(function(r){ return st.lec[r[0]]; }).length;
+  document.getElementById("progT").textContent = "공부함 " + n + " / " + LEC.length;
+  document.getElementById("progB").style.width = (n / LEC.length * 100) + "%";
+}
+prog();
+
+/* 교수 강조 */
+var EMPH = [
+  ["L17","binary search의 <code>if low == mid</code>. \"Why this?\", \"very important\""],
+  ["L18","그래프 <code>h - y</code>: cs1media 원점이 왼쪽 위라 뒤집는다. 슬라이드에 \"Why?\""],
+  ["L18","index table <code>inx_tb[0]</code>의 값과 이유. 7분 넘게 추적"],
+  ["L19","같은 문제를 네 방법으로 O(n³)→O(n²)→O(n log n)→O(n). 방법마다 \"how many operations?\""],
+  ["L20","<code>find</code>, <code>startswith</code>가 무엇을 반환하는지, 슬라이스 <code>line[a : line.find(...)]</code>"],
+  ["L21","\"very important, here, overlapping\". DP vs 분할정복, time-space trade-off"],
+  ["L22","퀴즈2 대비로 최대 부분합 4방법과 knapsack 코드·복잡도 \"even memorize\""],
+  ["L23","★ OOP 3원칙 \"You should memorize the 3 principles\""],
+  ["L23","class 안을 바꿔도 main 그대로 \"No changes what-so-ever!! Why?\" → encapsulation"],
+  ["L23","자식 <code>__init__</code>이 부모 것을 override → <code>Shape.__init__(self, …)</code>"],
+  ["L25","밖에서 attribute 만들기·쓰기는 encapsulation 위반이라 비권장. 두 번 \"Why?\""],
+  ["L25","operator overloading: <code>__lt__</code>, <code>__add__</code>"],
+  ["L24","Wing <code>adjustReference(-5, -5)</code> \"Do you know why?\""]
+];
+var em = document.getElementById("emphList");
+EMPH.forEach(function(e){ var d = document.createElement("div"); d.className = "emph"; d.innerHTML = '<span class="n">' + e[0] + '</span><span>' + e[1] + '</span>'; em.appendChild(d); });
+
+/* 치팅페이퍼 */
+var SHEET = [
+  ["1","1장 앞: 정렬","selection, bubble 코드 전체 + [5,9,4,7,3] 단계표 + (n−1)n/2 유도"],
+  ["2","1장 뒤: 탐색과 merge","b_search 재귀, merge_sort, merge 코드 + log n 유도 + 복잡도 한 장 표"],
+  ["3","2장 앞: 재귀와 최대 부분합","fib, 회문 재귀, 최대 부분합 4방법 코드 + MaxTail 표"],
+  ["4","2장 뒤: Dynamic programming","DP 정의(overlapping), fast_fib, max_val, fast_max + memo key"],
+  ["5","3장 앞: OOP 문법","3원칙 정의 원문, Circle class, class variable, Shape/Circle 상속, override"],
+  ["6","3장 뒤: OOP 응용과 데이터","__str__ __lt__ __add__, Card/Deck/Hand, 상속 장단점, 파일 split·날짜 정수·h−y·find"]
+];
+var sl = document.getElementById("sheetList");
+SHEET.forEach(function(r){
+  var d = document.createElement("label");
+  d.className = "sheet";
+  d.innerHTML = '<input type="checkbox"><span class="t"><b>' + r[1] + '</b>' + r[2] + '</span>';
+  var cb = d.querySelector("input");
+  cb.checked = !!st.sheet[r[0]];
+  cb.addEventListener("change", function(){ st.sheet[r[0]] = cb.checked; save(); });
+  sl.appendChild(d);
+});
+
+/* O/X 카드 */
+var CARDS = [
+  ["L15","L.sort()는 정렬된 새 리스트를 돌려준다.","X","원본을 바꾸고 None을 돌려준다. 새 리스트를 주는 건 sorted()."],
+  ["L15","sorted()에 tuple을 넣으면 결과도 tuple이다.","X","결과는 항상 list. dict를 넣으면 key만 정렬된 list."],
+  ["L15","selection sort와 bubble sort는 둘 다 O(n²)이다.","O","둘 다 (n−1)n/2번 비교."],
+  ["L15","원소 5개를 selection sort하면 비교는 10번이다.","O","4+3+2+1 = 10."],
+  ["L15","bubble sort는 맨 앞 원소와 뒤의 원소를 하나씩 비교한다.","X","그건 selection. bubble은 아래에서 위로 이웃끼리 비교."],
+  ["L15","base case가 없는 재귀 함수는 끝없이 자기를 부른다.","O","멈추는 곳이 없어서 결국 RecursionError."],
+  ["L15","while문으로 만든 팩토리얼도 재귀 함수다.","X","몸통에서 자기 자신을 부르지 않으면 재귀가 아니다."],
+  ["L17","binary search는 정렬되지 않은 리스트에도 쓸 수 있다.","X","정렬이 전제. 가운데와 비교해 한쪽을 버리려면 순서가 있어야 한다."],
+  ["L17","리스트가 정렬돼 있으면 sequential search는 O(log n)이다.","X","최악은 여전히 n번이라 O(n)."],
+  ["L17","binary search는 비교할 때마다 범위가 절반이 되어 O(log n)이다.","O","n/2^k = 1 → k = log₂ n."],
+  ["L17","merge sort의 복잡도는 O(n log n)이다.","O","나누는 라운드 log n × 라운드마다 n."],
+  ["L17","정렬된 두 리스트를 merge할 때 비교는 최대 n−1번이다.","O","len(left) + len(right) − 1."],
+  ["L17","divide and conquer는 문제를 나눠 풀고 결과를 합치는 방법이다.","O","binary search, merge sort가 예."],
+  ["L19","최대 부분합의 부분 수열은 연속이 아니어도 된다.","X","연속(contiguous)이어야 한다."],
+  ["L19","X의 원소가 모두 음수면 최대 부분합은 0이다.","O","빈 수열이 답, 합은 0."],
+  ["L19","incremental 방법은 O(n²)이다.","O","for 두 겹, sum = sum + X[U-1]."],
+  ["L19","brute force 방법의 공간 복잡도는 O(n³)이다.","X","시간이 O(n³). 공간은 X만 있으면 되니 O(n)."],
+  ["L19","분할정복 방법에서 MaxM = MaxML + MaxMR이다.","O","가운데(m과 m+1)에 걸친 최대."],
+  ["L19","dynamic programming 방법은 O(n)이다.","O","한 번 훑으며 MaxTail, MaxSoFar 갱신."],
+  ["L21","dynamic programming은 서로 독립인 하위 문제를 푼다.","X","DP는 겹치는(overlapping) 하위 문제. 독립은 분할정복."],
+  ["L21","DP는 메모리를 더 써서 시간을 줄이는 time-space trade-off다.","O","\"Investing space for time efficiency!\""],
+  ["L21","fast_fib는 이미 계산한 값을 dictionary memo에 저장해 다시 쓴다.","O","n in memo면 memo[n]을 바로 돌려준다."],
+  ["L21","0/1 knapsack을 전부 나열하면 O(2ⁿ·n)이다.","O","부분 리스트 2ⁿ개 × 각 n."],
+  ["L21","fast_max의 memo key는 (len(sub_lst), avail)이다.","O","남은 물건 개수와 남은 용량. sub_lst는 늘 원래 리스트의 뒷부분이라 개수만으로 구별된다."],
+  ["L23","OOP의 3원칙은 encapsulation, abstraction, inheritance다.","O","교수: \"You should memorize the 3 principles.\""],
+  ["L23","abstraction은 encapsulation을 통해 이룬다.","O","세부를 캡슐 안에 숨겨서 개념을 분명히."],
+  ["L23","procedural programming은 객체 중심의 패러다임이다.","X","procedural은 로직(함수) 중심. 객체 중심은 OOP."],
+  ["L23","instantiation은 class로 객체를 만드는 것이다.","O","circle = Circle(r, PI)."],
+  ["L23","__init__은 print(객체)를 할 때 불린다.","X","print는 __str__. __init__은 객체를 만들 때."],
+  ["L23","메서드의 첫 매개변수 self에는 그 메서드를 부른 객체 자신이 들어간다.","O","circle.display()는 Circle.display(circle)과 같다."],
+  ["L23","class variable은 메서드 안에서 그냥 PI라고 쓰면 된다.","X","Circle.PI처럼 class 이름을 붙인다. 그냥 PI는 에러."],
+  ["L23","OOP 버전에서 class 내부 계산 방식을 바꾸면 main도 고쳐야 한다.","X","\"No changes what-so-ever!!\" encapsulation 덕분."],
+  ["L23","자식 class가 __init__을 정의해도 부모의 __init__은 자동으로 실행된다.","X","자식 것이 override한다. Shape.__init__(self, …)를 직접 불러야 한다."],
+  ["L23","Circle(Shape)는 move를 정의하지 않아도 circle.move(...)를 쓸 수 있다.","O","부모 Shape에서 물려받는다."],
+  ["L25","class Point: pass 후 point.x = 5.9라고 쓰면 에러가 난다.","X","에러는 없다. 다만 encapsulation 위반이라 비권장."],
+  ["L25","a < b를 쓰면 a의 __lt__ 메서드가 불린다.","O","less than. a + b는 __add__."],
+  ["L25","같은 연산자가 타입에 따라 다른 뜻을 갖는 것을 operator overloading이라 한다.","O","+는 숫자 덧셈, 문자열 이어 붙이기."],
+  ["L25","Hand(Deck)의 __init__이 Deck.__init__(self)를 부르지 않는 이유는 손에 52장이 생기기 때문이다.","O","Deck.__init__은 52장을 만든다. 빈 손에서 시작해야 한다."],
+  ["L25","상속의 단점은 메서드가 어디서 왔는지 찾기 어려워 읽기 어려워지는 것이다.","O","hand.count_cards()는 Hand가 아니라 Deck에 있다."],
+  ["L25","len(deck.cards)처럼 밖에서 attribute를 직접 쓰는 것이 권장된다.","X","encapsulation 위반. deck.count_cards() 같은 메서드를 쓴다."],
+  ["L18","cs1media 그림의 원점은 왼쪽 아래다.","X","왼쪽 위. 그래서 그래프는 h − y로 뒤집는다."],
+  ["L18","2009/05/11은 10000*2009 + 100*5 + 11 = 20090511이 된다.","O","정수 크기 순서가 날짜 순서와 같아진다."],
+  ["L20","for 앞에서 f.readline()을 한 번 부르면 첫 줄을 건너뛴다.","O","커서가 둘째 줄로 간다."],
+  ["L20","문자열의 find는 찾는 글자가 없으면 False를 돌려준다.","X","−1을 돌려준다. True/False를 주는 건 startswith."],
+  ["L24","depth 값이 작을수록 앞에 그려진다.","O","날개 19가 몸 20을 덮는다."],
+  ["L24","move는 절대 위치로, moveTo는 상대 이동이다.","X","반대. move가 상대 이동, moveTo가 절대 위치."]
+];
+var order = CARDS.map(function(_, i){ return i; });
+var mode = "all", pos = 0, picked = false;
+function list(){ return mode === "bad" ? order.filter(function(i){ return st.card[i] === "bad"; }) : order; }
+function render(){
+  var L = list();
+  var q = document.getElementById("cQ"), a = document.getElementById("cA");
+  a.className = "ans"; picked = false;
+  document.getElementById("pickBtns").style.display = "";
+  document.getElementById("nextBtns").style.display = "none";
+  if (!L.length) { document.getElementById("cTag").textContent = ""; q.textContent = "다시 볼 카드가 없습니다. 👍"; document.getElementById("cPos").textContent = "0 / 0"; document.getElementById("pickBtns").style.display = "none"; score(); return; }
+  if (pos >= L.length) pos = 0;
+  var c = CARDS[L[pos]];
+  document.getElementById("cTag").textContent = c[0];
+  q.textContent = c[1];
+  document.getElementById("cPos").textContent = (pos + 1) + " / " + L.length;
+  score();
+}
+function score(){
+  var k = 0, b = 0;
+  for (var i in st.card) { if (st.card[i] === "ok") k++; else if (st.card[i] === "bad") b++; }
+  document.getElementById("cScore").textContent = "알아요 " + k + " · 다시 볼 것 " + b + " · 전체 " + CARDS.length;
+}
+document.querySelectorAll("#pickBtns button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    if (picked) return; picked = true;
+    var L = list(), c = CARDS[L[pos]], right = btn.getAttribute("data-p") === c[2];
+    var a = document.getElementById("cA");
+    a.className = "ans on" + (right ? "" : " x");
+    document.getElementById("cAB").textContent = (right ? "맞음! " : "틀림. ") + "정답 " + c[2];
+    document.getElementById("cAT").textContent = c[3];
+    document.getElementById("pickBtns").style.display = "none";
+    document.getElementById("nextBtns").style.display = "";
+  });
+});
+function next(v){
+  var L = list(); st.card[L[pos]] = v; save();
+  if (mode === "bad" && v === "ok") { render(); return; }
+  pos++; render();
+}
+document.getElementById("bKnow").addEventListener("click", function(){ next("ok"); });
+document.getElementById("bAgain").addEventListener("click", function(){ next("bad"); });
+document.getElementById("fAll").addEventListener("click", function(){ mode = "all"; pos = 0; this.classList.add("on"); document.getElementById("fBad").classList.remove("on"); render(); });
+document.getElementById("fBad").addEventListener("click", function(){ mode = "bad"; pos = 0; this.classList.add("on"); document.getElementById("fAll").classList.remove("on"); render(); });
+document.getElementById("fShuf").addEventListener("click", function(){ for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; } pos = 0; render(); });
+document.getElementById("cReset").addEventListener("click", function(){ if (confirm("O/X 기록을 지울까요?")) { st.card = {}; save(); pos = 0; render(); } });
+render();
+})();
+</script>
+</body>
+</html>
