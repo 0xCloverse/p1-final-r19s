@@ -104,6 +104,19 @@ summary .sl{font-size:.75rem;color:var(--muted);font-weight:400}
 .sheet input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--ok)}
 .sheet .t{flex:1;font-size:.9rem}
 .sheet .t b{display:block}
+h4{font-size:.98rem;margin:16px 0 6px;color:var(--ink)}
+details.lec-d{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 14px 6px;margin:10px 0}
+details.lec-d>summary{font-size:1rem;color:var(--accent)}
+details.lec-d[open]>summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+details.lec-d p,details.lec-d ul,details.lec-d ol{margin:6px 0}
+details.lec-d ul,details.lec-d ol{padding-left:1.15em}
+details.lec-d li{margin:3px 0}
+details.lec-d table{margin:6px 0}
+.read{background:var(--oksoft);border-left:4px solid var(--ok);border-radius:8px;padding:8px 10px;margin:8px 0 12px;font-size:.9rem}
+.read>b{color:var(--ok)}
+pre.out{background:transparent;border:1px dashed var(--line)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.jump a{font-size:.8rem;text-decoration:none;color:var(--accent);background:var(--soft);border-radius:99px;padding:3px 10px}
 /* 아래 탭 */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav .in{display:flex;width:100%;max-width:760px}
@@ -180,10 +193,14 @@ footer ul{margin:4px 0;padding-left:1.1em}
   </div>
 </section>
 
-<!-- ============ 개념 ============ -->
-<section id="t-concept">
-  <h2>복잡도 한 장 ★</h2>
+<!-- ============ 공부 (개념 + 코드) ============ -->
+<section id="t-study">
+  <h2>공부 <small>개념 → 예제 → 코드 → 코드 읽기</small></h2>
+  <p class="muted">회차를 눌러 펼칩니다. 코드는 바로 아래 "코드 읽기"에서 줄마다 왜 그렇게 쓰는지 풀었습니다. 코드가 가로로 길면 옆으로 밀어서 봅니다. ★ = 빈칸 후보(Claude 판단).</p>
+  <div class="jump" id="jump"></div>
+
   <div class="card">
+    <h3>복잡도 한 장 ★</h3>
     <table>
       <tr><th>알고리즘</th><th>복잡도</th><th>한 줄 이유</th></tr>
       <tr><td>sequential search</td><td class="c">O(n)</td><td>최악 n번. 정렬돼 있어도 최악은 n</td></tr>
@@ -191,137 +208,51 @@ footer ul{margin:4px 0;padding-left:1.1em}
       <tr><td>selection / bubble</td><td class="c">O(n²)</td><td>(n−1)n/2번 비교</td></tr>
       <tr><td>merge sort</td><td class="c">O(n log n)</td><td>log n 라운드 × 라운드마다 n</td></tr>
       <tr><td>최대부분합 brute force</td><td class="c">O(n³)</td><td>for 세 겹. 공간은 O(n)</td></tr>
-      <tr><td>최대부분합 incremental</td><td class="c">O(n²)</td><td>for 두 겹, 원소 하나만 더함</td></tr>
+      <tr><td>최대부분합 incremental</td><td class="c">O(n²)</td><td>for 두 겹</td></tr>
       <tr><td>최대부분합 분할정복</td><td class="c">O(n log n)</td><td>merge sort와 같은 구조</td></tr>
-      <tr><td>최대부분합 DP</td><td class="c">O(n)</td><td>한 번 훑기 (MaxTail, MaxSoFar)</td></tr>
+      <tr><td>최대부분합 DP</td><td class="c">O(n)</td><td>한 번 훑기</td></tr>
       <tr><td>fib (재귀)</td><td class="c">O(fib(n))</td><td>호출 수 ≈ fib(n)</td></tr>
       <tr><td>knapsack 전부 나열</td><td class="c">O(2ⁿ·n)</td><td>부분 리스트 2ⁿ개 × n</td></tr>
     </table>
     <p class="muted">빠른 순서: O(log n) &gt; O(n) &gt; O(n log n) &gt; O(n²) &gt; O(n³) &gt; O(2ⁿ)</p>
   </div>
 
-  <h2>회차별 개념 <small>눌러서 펼치기</small></h2>
-  <div class="card">
-    <details><summary><span>L15 · 정렬, Big O, 재귀 <span class="sl">15회 10/27</span></span></summary>
-      <ul>
-        <li><code>L.sort()</code>는 원본을 바꾸고 <b>None</b>을 돌려준다. <code>sorted(x)</code>는 원본 그대로, 새 <b>list</b>를 돌려준다(tuple, dict를 넣어도 list. dict는 key만)</li>
-        <li><b>Big O</b>: 비교 횟수 식에서 계수와 낮은 차수를 버린 것. (n−1)n/2 → O(n²)</li>
-        <li><b>selection</b>: 맨 앞 <code>L[start]</code>와 뒤를 하나씩 비교, 더 작으면 바로 맞바꿈. [5,9,4,7,3] 1단계 → [3,9,5,7,4]</li>
-        <li><b>bubble</b>: 아래 끝에서 위로 이웃끼리 비교, 위가 크면 바꿈. 1라운드 → [3,5,9,4,7]</li>
-        <li>둘 다 5개면 비교 4+3+2+1 = 10번</li>
-        <li><b>재귀</b> = base case(바로 답, 멈춤) + recursive case(더 작은 문제로 자기 호출). base case가 없으면 끝없이 호출</li>
-        <li>fib: 1, 1, 2, 3, 5, 8 → fib(6) = 8. recursion tree는 <b>왼쪽 가지를 끝까지 먼저</b> 방문</li>
-        <li>회문 재귀: <code>s[0] == s[-1] and is_palin(s[1:-1])</code>, 길이 1 이하면 True</li>
-      </ul>
-    </details>
-    <details><summary><span>L16 · HW8 비교 함수, 회문표, 가게 <span class="sl">16회 10/30</span></span></summary>
-      <ul>
-        <li><b>함수를 인자로 넘기기</b>: <code>bubble_sort(L, func)</code>에서 <code>if func(L[i1], L[i2]):</code>. 10회 higher order function과 같은 원리</li>
-        <li><code>cmp_names</code>: <code>split(" ")</code> → 성 비교, 같으면 이름 비교(tie-breaker)</li>
-        <li>회문 요약표: 재귀 <code>palin</code> + 길이 내림차순 출력</li>
-        <li>가게 프로그램: list 버전(try/except, join) → <b>dictionary 버전</b>으로 바꾸기</li>
-      </ul>
-    </details>
-    <details><summary><span>L17 · 분할정복, 탐색, merge sort <span class="sl">17회 11/3</span></span></summary>
-      <ul>
-        <li><b>divide and conquer</b>: 나누고, 따로 풀고, 합친다. binary search, merge sort</li>
-        <li><b>sequential</b>: 하나씩, 없으면 -1. O(n)</li>
-        <li><b>binary</b>: mid = (low+high)//2. 크면 <code>mid + 1</code>, 작으면 <code>mid - 1</code> (mid는 이미 봤으니 뺀다)</li>
-        <li><code>if low == mid: return False</code>: 왼쪽으로 가야 하는데 남은 게 없을 때. 교수 "Why this?", "very important"</li>
-        <li>n/2^k = 1 → k = log₂ n → O(log n)</li>
-        <li><b>merge sort</b>: 길이 0·1이면 그대로(base), 반으로 나눠 각각 정렬 후 merge</li>
-        <li><b>merge</b>: 두 리스트 맨 앞끼리 비교해 작은 쪽을 넣고, 한쪽이 바닥나면 나머지를 그대로 붙임. 비교 최대 n−1</li>
-      </ul>
-    </details>
-    <details><summary><span>L18 · 환율 데이터 분석, 그래프 <span class="sl">18회 영상</span></span></summary>
-      <ul>
-        <li><code>line.split()</code>으로 날짜와 값, <code>date1.split("/")</code>로 연·월·일</li>
-        <li>날짜 정수: <code>10000*yr + 100*mh + dy</code> → 20090511. 정수 크기 순 = 날짜 순</li>
-        <li>환율 뒤집기 <code>round(1.0 / value)</code> (USD per KRW → KRW per USD)</li>
-        <li>연평균: <code>start &lt; d &lt; end</code>, start = yr*10000, end = (yr+1)*10000</li>
-        <li>★ 그래프 <code>h - y</code>: cs1media 원점은 <b>왼쪽 위</b>라 위아래를 뒤집는다. <code>x</code>, <code>x+1</code> 두 줄은 선을 굵게</li>
-        <li>★ index table: <code>inx_tb[k]</code> = 1994+k년 첫 자료의 index. <code>inx_tb[0]</code> = 0</li>
-      </ul>
-    </details>
-    <details><summary><span>L19 · 최대 부분합 4가지 <span class="sl">19회 11/10</span></span></summary>
-      <ul>
-        <li>X = [31, −41, 59, 26, −53, 58, 97, −93, −23, 84] → 답 X[2:7], 합 <b>187</b></li>
-        <li>부분 수열은 <b>연속</b>. 모두 음수면 답 0</li>
-        <li>① brute force O(n³) → ② incremental O(n²) (<code>sum = sum + X[U-1]</code>) → ③ 분할정복 O(n log n) → ④ DP O(n)</li>
-        <li>③: 답 = max(MaxL, MaxR, MaxM), MaxM = MaxML + MaxMR (가운데 걸친 것)</li>
-        <li>④: <code>MaxTail = max(0, MaxTail + X[i])</code>, <code>MaxSoFar = max(MaxSoFar, MaxTail)</code></li>
-      </ul>
-    </details>
-    <details><summary><span>L20 · CSV, 기온, HTML 파싱 <span class="sl">20회 11/13</span></span></summary>
-      <ul>
-        <li><code>f.readline()</code>을 for 앞에 한 번 → 첫 줄(head) 건너뜀</li>
-        <li><code>strip('"')</code>로 따옴표 제거. 이름에 쉼표가 있으면 <code>split(",")</code> 조각이 5개 → index가 하나씩 밀림</li>
-        <li>country code로 재귀 merge sort, 재귀 binary search, dictionary(key = code)</li>
-        <li>★ <code>find</code>는 위치(index, 없으면 −1), <code>startswith</code>는 True/False. <code>line[a : line.find(...)]</code> 슬라이스</li>
-      </ul>
-    </details>
-    <details><summary><span>L21 · Dynamic programming <span class="sl">21회 11/17</span></span></summary>
-      <ul>
-        <li>★ DP = <b>겹치는(overlapping)</b> 하위 문제를 한 번만 풀고 저장해 다시 씀. 분할정복은 <b>독립</b> 하위 문제</li>
-        <li><b>time-space trade-off</b>: 메모리를 써서 시간을 아낀다 ("Investing space for time efficiency")</li>
-        <li>재귀가 비싼 이유: 호출마다 call stack에 frame</li>
-        <li>fast_fib: <code>n in memo</code>면 꺼내고, 아니면 계산 후 <code>memo[n] = result</code></li>
-        <li>0/1 knapsack: 맨 앞 물건을 넣는다/안 넣는다로 갈라짐. 무거우면 안 넣는 쪽만. 예제 답 b, c 가치 15</li>
-        <li>fast_max memo key = <code>(len(sub_lst), avail)</code>. n=40에서 290,235,654번 → 1,379번 호출</li>
-      </ul>
-    </details>
-    <details><summary><span>L22 · 방문 순서와 깊이 출력 <span class="sl">22회 11/20</span></span></summary>
-      <ul>
-        <li><code>level</code>: 깊이 = 들여쓰기(<code>" " * 4 * level</code>). 처음 −1, 들어오자마자 +1</li>
-        <li><code>count</code>: 재귀 호출 수. knapsack 10 vs fast 8, fib(7) 12 vs fast 5</li>
-        <li>fast 버전은 이미 푼 하위 문제를 "Already solved / computed" 한 줄로 끝냄</li>
-      </ul>
-    </details>
-    <details><summary><span>L23 · OOP 기초, 캡슐화, 상속 <span class="sl">23회 11/24</span></span></summary>
-      <ul>
-        <li>★ <b>3원칙(외우기)</b>: encapsulation(정보 숨기기, 알약 캡슐), abstraction(세부를 감춰 개념을 분명히, encapsulation으로 이룸), inheritance(부모 것을 물려받음)</li>
-        <li>객체 = attributes(데이터) + methods(동작). procedural은 로직(함수) 중심</li>
-        <li>class = 레시피·설계도, object(instance) = 케이크, attribute = 재료, method = 오븐</li>
-        <li><b>instantiation</b>: <code>Circle(r, PI)</code>로 객체 만들기. <code>__init__</code>이 자동 실행, <code>self</code> = 만들어진 객체 자신</li>
-        <li><code>__str__</code>: <code>print(객체)</code> 할 때 불림</li>
-        <li>class variable: 모든 객체가 공유, <code>Circle.PI</code>처럼 class 이름을 붙여야 함</li>
-        <li>★ class 안을 바꿔도 main은 그대로 ("No changes what-so-ever!! Why?" → encapsulation)</li>
-        <li>★ 자식이 <code>__init__</code>을 만들면 부모 것을 <b>override</b>. 그래서 <code>Shape.__init__(self, …)</code>를 직접 불러야 x, y, col이 생김</li>
-        <li>multi-level inheritance: Person → HGU person → Student → Undergraduate</li>
-      </ul>
-    </details>
-    <details><summary><span>L24 · 닭 가족 procedural → OOP <span class="sl">24회 11/27</span></span></summary>
-      <ul>
-        <li>함수 하나 → class 하나 (create_scene → Scene, make_chicken → Chicken …). 애니메이션은 똑같아야 함</li>
-        <li>Layer로 몸 부분을 묶고, 날개는 따로 돌린다</li>
-        <li>★ <code>adjustReference(-5, -5)</code>: Ellipse 기준점은 가운데라, 왼쪽 위로 옮겨 어깨 쪽을 축으로 퍼덕이게</li>
-        <li>depth 작을수록 앞(날개 19가 몸 20을 덮음). <code>move</code>는 상대 이동, <code>moveTo</code>는 절대 위치</li>
-        <li><code>canvas.wait()</code>: 끝나도 창을 바로 닫지 않고 클릭을 기다림</li>
-        <li>하늘은 canvas 배경색일 뿐이라 class로 안 만듦</li>
-      </ul>
-    </details>
-    <details><summary><span>L25 · 특수 메서드, 카드, Hand(Deck) <span class="sl">25회 12/1</span></span></summary>
-      <ul>
-        <li>모든 데이터는 객체. <code>type(10)</code> → <code>&lt;class 'int'&gt;</code>. built-in type과 user-defined type</li>
-        <li>★ <code>class Point: pass</code> 후 <code>point.x = 5.9</code>: 에러는 없지만 <b>encapsulation 위반이라 비권장</b>. <code>len(deck.cards)</code>도 비권장 → <code>deck.count_cards()</code></li>
-        <li>instance variable(객체마다) vs class variable(공유)</li>
-        <li>특수 메서드: <code>__init__</code> 생성 · <code>__str__</code> print · <code>__lt__</code> <code>a &lt; b</code> · <code>__add__</code> <code>a + b</code></li>
-        <li>★ <b>operator overloading</b>: 같은 연산자가 타입마다 다른 뜻(<code>+</code>는 숫자 덧셈, 문자열 이어 붙이기)</li>
-        <li>Card: suit 0~3, rank 1~13, <code>__lt__</code>는 무늬 먼저, 같으면 숫자. Deck은 52장</li>
-        <li><b>veneer methods</b>: 리스트 메서드를 겉만 감싼 것 (<code>pop_card</code>, <code>add_card</code>, <code>shuffle</code>, <code>sort</code>)</li>
-        <li>★ <code>Hand(Deck)</code>는 <code>Deck.__init__</code>을 <b>일부러 안 부름</b>(부르면 손에 52장). count_cards 등은 물려받음</li>
-        <li>상속 장점: 재사용, 부모를 안 고치고 자식에서 바꿈. 단점: 메서드가 어디서 왔는지 찾기 어려워 <b>읽기 어려움</b>, 상속 없이도 할 수 있음</li>
-      </ul>
-    </details>
-  </div>
-</section>
+<!-- L15 -->
+<details class="lec-d" id="L15"><summary><span>L15 · 정렬, Big O, 재귀 <span class="sl">15회 10/27 · 퀴즈1</span></span></summary>
 
-<!-- ============ 코드 ============ -->
-<section id="t-code">
-  <h2>외울 코드 <small>★ = 빈칸 후보 (Claude 판단)</small></h2>
-  <p class="muted">코드가 가로로 길면 옆으로 밀어서 봅니다. 모든 코드는 실제로 돌려 결과를 확인했습니다.</p>
-  <div class="card">
-    <details><summary><span>selection sort <span class="sl">L15 p.10</span></span></summary>
+<h4>1. sort()와 sorted()</h4>
+<p>둘 다 정렬하지만 <b>원본을 바꾸느냐, 무엇을 돌려주느냐</b>가 다르다.</p>
+<table>
+  <tr><th></th><th><code>L.sort()</code></th><th><code>sorted(L)</code></th></tr>
+  <tr><td>원본 L</td><td><b>바뀐다</b></td><td>그대로</td></tr>
+  <tr><td>돌려주는 값</td><td><b>None</b></td><td>정렬된 <b>새 list</b></td></tr>
+  <tr><td>넣을 수 있는 것</td><td>list만</td><td>list, tuple, dict (결과는 늘 list)</td></tr>
+</table>
+<pre class="run">L = [4, 2, 3]
+x = L.sort()
+print(x, L)                       # None [2, 3, 4]
+print(sorted((4, 2, 3)))          # [2, 3, 4]  tuple을 넣어도 list
+print(sorted({"b": 1, "a": 2}))   # ['a', 'b']  dict는 key만</pre>
+<div class="note"><code>x = L.sort()</code>처럼 결과를 변수에 받으면 x는 None이다. 교수가 11회에 "Never do this!"라고 한 초보 실수와 같은 함정.</div>
+
+<h4>2. 복잡도(Big O)는 왜, 어떻게</h4>
+<p>같은 일을 하는 알고리즘도 데이터가 많아지면 속도 차이가 크게 벌어진다. 그 차이를 <b>"원소가 n개일 때 비교를 몇 번 하나"</b>로 잰다. Big O는 그 식에서 <b>계수를 버리고 가장 큰 차수만</b> 남긴 것이다. n이 아주 커지면 나머지는 거의 영향이 없기 때문이다.</p>
+<ul>
+  <li>(n−1)n/2 = n²/2 − n/2 → 계수 1/2 버림, 낮은 차수 n 버림 → <b>O(n²)</b></li>
+  <li>n = 1,000이면 log n ≈ 10, n = 1,000, n log n ≈ 10,000, n² = 1,000,000. 차수가 낮을수록 빠르다</li>
+  <li>시험에서 "몇 번 비교?"는 정확한 숫자나 식(10번, (n−1)n/2), "복잡도?"는 O( )로 답한다</li>
+</ul>
+
+<h4>3. Selection sort</h4>
+<p><b>아이디어:</b> 맨 앞 칸 하나를 정해 두고, 뒤에 있는 값들과 하나씩 비교한다. 뒤의 값이 더 작으면 그 자리에서 바로 맞바꾼다. 한 바퀴 돌면 맨 앞 칸에 <b>남은 것 중 가장 작은 값</b>이 들어와 확정된다. 그다음 칸으로 넘어가 반복한다.</p>
+<table>
+  <tr><th>단계 (start)</th><th>비교</th><th>결과</th><th>확정</th></tr>
+  <tr><td>1 (0)</td><td>4번</td><td>[3, 9, 5, 7, 4]</td><td>3</td></tr>
+  <tr><td>2 (1)</td><td>3번</td><td>[3, 4, 9, 7, 5]</td><td>3, 4</td></tr>
+  <tr><td>3 (2)</td><td>2번</td><td>[3, 4, 5, 9, 7]</td><td>3, 4, 5</td></tr>
+  <tr><td>4 (3)</td><td>1번</td><td>[3, 4, 5, 7, 9]</td><td>전부</td></tr>
+</table>
+<p class="muted">[5, 9, 4, 7, 3] 1단계 자세히: 5 vs 9 그대로 → 5 vs 4 바꿈 [4,9,5,7,3] → 4 vs 7 그대로 → 4 vs 3 바꿈 [3,9,5,7,4]</p>
 <pre class="run">def selection_sort(L):
     start = 0
     end = len(L)
@@ -330,18 +261,177 @@ footer ul{margin:4px 0;padding-left:1.1em}
             if L[i] &lt; L[start]:                  # ★
                 L[start], L[i] = L[i], L[start]  # ★
         start += 1
-    return L</pre></details>
-    <details><summary><span>bubble sort <span class="sl">L15 p.16</span></span></summary>
+    return L
+
+print(selection_sort([5, 9, 4, 7, 3]))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>start</code>: 이번 단계에서 확정할 칸의 index. 0부터 시작</li>
+  <li><code>while start &lt; end - 1</code>: 마지막 한 칸은 비교할 상대가 없으니 그 전에 멈춘다. 원소 5개면 start가 0, 1, 2, 3으로 4단계</li>
+  <li><code>for i in range(start + 1, end)</code>: start 바로 다음 칸부터 끝 칸까지 한 명씩 불러온다</li>
+  <li><code>if L[i] &lt; L[start]</code>: 불러온 값이 지금 맨 앞 값보다 작으면</li>
+  <li><code>L[start], L[i] = L[i], L[start]</code>: 두 값을 동시에 맞바꾸는 Python 문법(tuple 대입)</li>
+  <li><code>start += 1</code>: for가 끝나면 L[start]가 확정됐으니 다음 칸으로</li>
+</ul></div>
+<p><b>비교 횟수:</b> 4 + 3 + 2 + 1 = 10. 일반화하면 S = 1 + 2 + … + (n−1). 거꾸로 쓴 같은 합을 더하면 2S = n × (n−1)이라 S = (n−1)n/2 → <b>O(n²)</b>.</p>
+
+<h4>4. Bubble sort</h4>
+<p><b>아이디어:</b> 리스트를 세로로 세웠다고 생각한다(index 0이 맨 위). <b>맨 아래에서 위로 올라가며 이웃한 둘</b>을 비교해 위가 더 크면 바꾼다. 작은 값이 거품처럼 위로 올라가서, 한 라운드가 끝나면 가장 작은 값이 맨 위에 도착한다.</p>
+<table>
+  <tr><th>라운드</th><th>비교</th><th>결과</th></tr>
+  <tr><td>1</td><td>4번</td><td>[3, 5, 9, 4, 7]</td></tr>
+  <tr><td>2</td><td>3번</td><td>[3, 4, 5, 9, 7]</td></tr>
+  <tr><td>3</td><td>2번</td><td>[3, 4, 5, 7, 9]</td></tr>
+  <tr><td>4</td><td>1번</td><td>[3, 4, 5, 7, 9]</td></tr>
+</table>
+<p class="muted">[5, 9, 4, 7, 3] 1라운드 자세히: (7,3) 바꿈 → (4,3) 바꿈 → (9,3) 바꿈 → (5,3) 바꿈 → [3,5,9,4,7]. 3이 맨 위까지 올라왔다.</p>
 <pre class="run">def bubble_sort(L):
     end = len(L)
     for start in range(end - 1):                 # ★ 라운드 n-1번
         for j in range(end - 1 - start):         # ★
-            i1 = (end - 1) - (j + 1)             # ★ 위
-            i2 = (end - 1) - j                   # ★ 아래
+            i1 = (end - 1) - (j + 1)             # ★ 위쪽
+            i2 = (end - 1) - j                   # ★ 아래쪽
             if L[i1] &gt; L[i2]:
                 L[i1], L[i2] = L[i2], L[i1]
-    return L</pre></details>
-    <details><summary><span>binary search (재귀) <span class="sl">L17 p.12</span></span></summary>
+    return L
+
+print(bubble_sort([5, 9, 4, 7, 3]))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>for start in range(end - 1)</code>: 라운드 수. 5개면 4라운드</li>
+  <li><code>for j in range(end - 1 - start)</code>: 라운드마다 비교가 하나씩 줄어든다. 위쪽 start칸은 이미 확정돼서 비교할 필요가 없기 때문</li>
+  <li><code>i2 = (end - 1) - j</code>: 맨 아래 index는 end−1. 거기서 j칸 올라간 곳이 아래쪽 원소</li>
+  <li><code>i1 = (end - 1) - (j + 1)</code>: 그보다 한 칸 위가 위쪽 원소. 그래서 i1 = i2 − 1</li>
+  <li>예) end = 5, start = 0: j = 0이면 (i1, i2) = (3, 4), j = 3이면 (0, 1). 아래에서 위로 올라간다</li>
+  <li><code>if L[i1] &gt; L[i2]</code>: 위가 더 크면 바꿔서 작은 값을 위로 올린다</li>
+</ul></div>
+<div class="note"><b>selection과 bubble 구별:</b> selection은 <code>L[i] &lt; L[start]</code>(맨 앞 값과 비교), bubble은 <code>L[i1] &gt; L[i2]</code>(이웃끼리 비교). 비교 횟수와 O(n²)는 같다.</div>
+
+<h4>5. 재귀(recursion)</h4>
+<p><b>재귀 함수</b>는 몸통 안에서 자기 자신을 다시 부르는 함수다. 반드시 두 부분이 있어야 한다.</p>
+<ul>
+  <li><b>base case</b>: 자기를 부르지 않고 바로 답을 돌려주는 경우. 여기서 멈춘다</li>
+  <li><b>recursive case</b>: 자기 자신을 <b>더 작은 문제로</b> 부르는 경우. 언젠가 base case에 닿아야 한다</li>
+</ul>
+<p>교수의 예: 미국 시민 = 미국에서 태어남(base) 또는 부모가 미국 시민(recursive).</p>
+<pre class="run">def fact(n):
+    if n == 1:                  # base case
+        return 1
+    return n * fact(n - 1)      # recursive case
+
+print(fact(3))   # 6</pre>
+<p><b>fact(3) 따라가기:</b> fact(3) = 3 × fact(2) → fact(2) = 2 × fact(1) → fact(1) = 1 (base). 이제 거꾸로 올라온다. fact(2) = 2 × 1 = 2 → fact(3) = 3 × 2 = <b>6</b>.</p>
+<p class="muted">while로 만든 팩토리얼은 자기 자신을 부르지 않으니 재귀가 아니다.</p>
+
+<h4>6. 피보나치와 recursion tree</h4>
+<p>fib(n) = fib(n−1) + fib(n−2), fib(1) = fib(2) = 1. 1, 1, 2, 3, 5, 8, 13 … 그래서 fib(6) = 8.</p>
+<p>fib(5)를 부르면 fib(4)와 fib(3)으로 갈라지고, 각각이 또 갈라진다. 이 가지 그림이 <b>recursion tree</b>다. Python은 <b>왼쪽 가지(fib(n−1))를 끝까지 먼저</b> 처리하고 나서 오른쪽(fib(n−2))으로 간다. 이 순서를 visiting order라고 한다.</p>
+<pre class="run">def fib(n, lv=-1):
+    lv += 1                                  # 한 단계 깊어짐
+    if n == 1 or n == 2:
+        print("    " * lv, 1)
+        return 1
+    else:
+        print("    " * lv, "fib(", n, ")")
+        x = fib(n - 1, lv) + fib(n - 2, lv)  # 왼쪽 먼저, 오른쪽 나중
+        return x
+
+print("\n", "fib(5) = ", fib(5))</pre>
+<pre class="out"> fib( 5 )
+     fib( 4 )
+         fib( 3 )
+             1
+             1
+         1
+     fib( 3 )
+         1
+         1
+
+ fib(5) =  5</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>lv=-1</code>: 기본값. 처음 부를 때 lv를 안 주면 −1에서 시작해 들어오자마자 0이 된다. 그래서 fib(5)는 들여쓰기 없음</li>
+  <li><code>lv += 1</code>: 부를 때마다 깊이가 1 늘고, 깊이만큼 <code>"    " * lv</code>로 들여 쓴다. 같은 깊이는 같은 들여쓰기</li>
+  <li>출력 순서가 곧 방문 순서다. fib(4) 쪽이 다 끝난 뒤에야 fib(5)의 오른쪽 fib(3)이 나온다</li>
+  <li>fib(3)이 두 번 계산된다. 이 "같은 계산 반복"이 L21 dynamic programming의 출발점</li>
+</ul></div>
+
+<h4>7. 회문(palindrome) 재귀</h4>
+<pre class="run">def is_palin(s):
+    if len(s) &lt;= 1:                                   # base case
+        return True
+    return (s[0] == s[-1]) and is_palin(s[1:-1])      # recursive case
+
+print(is_palin("doggod"), is_palin("dogs"))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li>글자가 0개나 1개면 무조건 회문 → base case</li>
+  <li><code>s[0] == s[-1]</code>: 첫 글자와 끝 글자가 같고, <code>s[1:-1]</code>(양 끝을 뗀 가운데)도 회문이면 회문</li>
+  <li>"doggod" → "oggo" → "gg" → "" (base, True). True가 차례로 올라와 최종 True</li>
+</ul></div>
+</details>
+
+<!-- L16 -->
+<details class="lec-d" id="L16"><summary><span>L16 · 함수를 인자로 넘기기 (HW8) <span class="sl">16회 10/30</span></span></summary>
+<p>새 이론 없이 과제 설명이었다. 시험에 쓸 만한 핵심은 <b>정렬 함수에 "비교하는 방법"을 함수로 넘기는 것</b>이다. 10회 higher order function(함수를 값처럼 넘기기)과 같은 원리다.</p>
+<p>bubble sort는 원래 <code>if L[i1] &gt; L[i2]</code>로 숫자를 비교했다. 이름을 "성(last name) 순서"로 정렬하려면 비교 방법만 바꾸면 된다. 그래서 그 자리를 <code>func(L[i1], L[i2])</code>로 바꾸고 비교 함수를 바깥에서 넣어 준다.</p>
+<pre class="run">def cmp_names(name1, name2):
+    name1 = name1.split(" ")          # "Chris Terman" -&gt; ["Chris", "Terman"]
+    name2 = name2.split(" ")
+    if name1[1] != name2[1]:          # 성이 다르면 성으로
+        return name1[1] &gt; name2[1]
+    else:                             # 성이 같으면 이름으로 (tie-breaker)
+        return name1[0] &gt; name2[0]
+
+def bubble_sort2(L, func):
+    end = len(L)
+    for i in range(end - 1):
+        for j in range(end - 1 - i):
+            i1 = (end - 1) - (j + 1)
+            i2 = (end - 1) - j
+            if func(L[i1], L[i2]):    # ★ 원래는 L[i1] &gt; L[i2]
+                L[i1], L[i2] = L[i2], L[i1]
+    return L
+
+print(bubble_sort2(["Chris Terman", "Tom Brady", "Eric Grimson"], cmp_names))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>func</code>에는 함수 이름(괄호 없이)이 들어온다. <code>bubble_sort2(L, cmp_names)</code></li>
+  <li><code>func(L[i1], L[i2])</code>를 부르면 L[i1]이 name1, L[i2]가 name2로 들어간다(positional correspondence)</li>
+  <li>비교 함수는 "위쪽이 더 뒤에 와야 하면 True"를 돌려준다. True면 맞바꾼다</li>
+  <li><code>split(" ")</code>의 결과는 list. [0]이 이름, [1]이 성</li>
+  <li>문자열 <code>&gt;</code>는 알파벳 순서(사전순) 비교다. "Terman" &gt; "Brady"는 True</li>
+</ul></div>
+<p class="muted">같은 과제의 나머지: 재귀 palin으로 회문 길이별 요약표 만들기, 가게 프로그램을 list 버전에서 dictionary 버전으로 바꾸기.</p>
+</details>
+
+<!-- L17 -->
+<details class="lec-d" id="L17"><summary><span>L17 · 분할정복, 탐색, merge sort <span class="sl">17회 11/3 · 퀴즈1</span></span></summary>
+
+<h4>1. Divide and conquer (분할 정복)</h4>
+<p>어려운 문제를 <b>작게 나누고(divide)</b>, 각각 <b>따로 풀고</b>, <b>답을 합친다(combine)</b>. 나눈 작은 문제들은 서로 <b>독립</b>이다. binary search와 merge sort가 이 방식이다. (L21 DP와 비교할 때 "독립"이 핵심 단어)</p>
+
+<h4>2. Sequential search</h4>
+<pre class="run">def seq_search(L, qname):
+    for i in range(len(L)):
+        name, age = L[i]           # tuple 풀기
+        if qname == name:
+            return age
+    return -1                      # 끝까지 없으면 -1
+
+M = [("Amy", 20), ("Bob", 21), ("David", 22)]
+print(seq_search(M, "David"), seq_search(M, "Zoe"))</pre>
+<p>처음부터 하나씩 비교한다. 찾는 값이 맨 끝에 있거나 없으면 n번 비교 → <b>O(n)</b>. 리스트가 정렬돼 있어도 맨 끝 값을 찾으면 여전히 n번이라 O(n)이다.</p>
+
+<h4>3. Binary search</h4>
+<p><b>전제: 정렬된 리스트.</b> 가운데(mid) 값과 비교해서, 찾는 값이 더 크면 오른쪽 절반만, 더 작으면 왼쪽 절반만 남긴다. 한 번 비교할 때마다 후보가 절반으로 준다. 정렬돼 있지 않으면 "더 크니까 오른쪽에 있다"는 판단 자체가 성립하지 않는다.</p>
+<p><b>M = [1, 2, 6, 8, 11, 17, 23]에서 19 찾기</b></p>
+<table>
+  <tr><th>호출</th><th>low</th><th>high</th><th>mid</th><th>M[mid]</th><th>판단</th></tr>
+  <tr><td>1</td><td>0</td><td>6</td><td>3</td><td>8</td><td>19 &gt; 8 → 오른쪽 (mid+1 = 4)</td></tr>
+  <tr><td>2</td><td>4</td><td>6</td><td>5</td><td>17</td><td>19 &gt; 17 → 오른쪽 (6)</td></tr>
+  <tr><td>3</td><td>6</td><td>6</td><td></td><td>23</td><td>low == high, 23 ≠ 19 → <b>False</b></td></tr>
+</table>
 <pre class="run">def b_search(L, q, low, high):
     if low == high:                              # ★ base case
         return L[low] == q
@@ -354,8 +444,36 @@ footer ul{margin:4px 0;padding-left:1.1em}
         if low == mid:                           # ★ Why this?
             return False
         else:
-            return b_search(L, q, low, mid - 1)  # ★ 퀴즈1 출제</pre></details>
-    <details><summary><span>merge sort, merge <span class="sl">L17 p.15·17</span></span></summary>
+            return b_search(L, q, low, mid - 1)  # ★ 퀴즈1 출제
+
+M = [1, 2, 6, 8, 11, 17, 23]
+print(b_search(M, 19, 0, len(M) - 1), b_search(M, 17, 0, len(M) - 1))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>low</code>, <code>high</code>: 아직 후보로 남은 구간의 양 끝 index. 처음엔 0과 len−1</li>
+  <li><code>if low == high</code>: 후보가 한 칸 남음. 그 값이 q인지 True/False로 돌려주면 끝 (base case)</li>
+  <li><code>(low + high) // 2</code>: <code>//</code>는 몫만 남기는 나눗셈. (0+6)//2 = 3</li>
+  <li><code>elif L[mid] &lt; q</code>: 가운데가 더 작으면 q는 오른쪽에 있다. mid는 이미 봤으니 <b>mid + 1</b>부터</li>
+  <li><code>else</code>: 가운데가 더 크면 왼쪽. 역시 mid를 빼고 <b>mid − 1</b>까지</li>
+  <li><code>if low == mid: return False</code>: 왼쪽으로 가야 하는데 왼쪽에 남은 칸이 없을 때. 예) [5, 7]에서 3 찾기 → low = 0, high = 1, mid = 0. mid − 1 = −1이 되면 low &gt; high라 이상한 구간이 된다. 그래서 여기서 바로 False. 교수가 "Why this?", "very important"라고 한 줄</li>
+</ul></div>
+<p><b>왜 O(log n):</b> k번 반으로 나누면 1개가 남는다. n / 2^k = 1 → 2^k = n → k = log₂ n. 비교는 약 log₂ n + 1번.</p>
+
+<h4>4. Merge sort</h4>
+<p><b>아이디어:</b> "정렬된 리스트 두 개를 합치는 건 쉽다"를 이용한다. 리스트를 반씩 계속 나누면 결국 길이 1이 되고, 길이 1은 이미 정렬된 것이다. 이제 정렬된 조각 둘을 합치고, 합친 것끼리 또 합친다.</p>
+<pre class="out">[23, 2, 8, 6, 17, 11, 20, 7]
+[23, 2, 8, 6]  [17, 11, 20, 7]          나누기
+[23, 2] [8, 6] [17, 11] [20, 7]
+[23] [2] [8] [6] [17] [11] [20] [7]     base case
+[2, 23] [6, 8] [11, 17] [7, 20]         합치기
+[2, 6, 8, 23]  [7, 11, 17, 20]
+[2, 6, 7, 8, 11, 17, 20, 23]</pre>
+<p><b>merge 따라가기</b> [2, 6, 8, 23] + [7, 11, 17, 20]: 맨 앞끼리 비교해 작은 쪽을 결과에 넣고, 넣은 쪽만 한 칸 앞으로.</p>
+<table>
+  <tr><th>비교</th><th>2 vs 7</th><th>6 vs 7</th><th>8 vs 7</th><th>8 vs 11</th><th>23 vs 11</th><th>23 vs 17</th><th>23 vs 20</th></tr>
+  <tr><td>넣는 값</td><td>2</td><td>6</td><td>7</td><td>8</td><td>11</td><td>17</td><td>20</td></tr>
+</table>
+<p class="muted">오른쪽이 바닥났으니 남은 23을 그대로 붙인다. 비교 7번 = 8 − 1. 그래서 merge는 최대 n − 1번 비교.</p>
 <pre class="run">def merge_sort(L):
     if len(L) &lt; 2:                               # ★ base case
         return L[:]
@@ -380,34 +498,152 @@ def merge(left, right):
     while j &lt; len(right):
         result.append(right[j])
         j += 1
-    return result</pre></details>
-    <details><summary><span>최대 부분합 ② incremental, ④ DP <span class="sl">L19</span></span></summary>
-<pre class="run">X = [31, -41, 59, 26, -53, 58, 97, -93, -23, 84]
+    return result
 
-# ② incremental O(n^2)
+print(merge_sort([23, 2, 8, 6, 17, 11, 20, 7]))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>if len(L) &lt; 2: return L[:]</code>: 길이 0이나 1은 이미 정렬됨. <code>L[:]</code>는 복사본</li>
+  <li><code>mid = len(L) // 2</code>, <code>L[:mid]</code>, <code>L[mid:]</code>: 앞 절반과 뒤 절반. 8개면 4개씩</li>
+  <li><code>left = merge_sort(...)</code>: 왼쪽 절반을 <b>재귀로</b> 정렬해 받는다. 오른쪽도 같다</li>
+  <li><code>i</code>, <code>j</code>: left와 right에서 "다음에 볼 칸" 위치</li>
+  <li>첫 while: 둘 다 남아 있는 동안 맨 앞끼리 비교해 작은 쪽을 넣고 그쪽 index만 +1</li>
+  <li>뒤의 while 두 개: 한쪽이 바닥나면 남은 쪽은 이미 정렬돼 있으니 그대로 붙인다. 둘 중 하나만 실제로 돈다</li>
+</ul></div>
+<p><b>왜 O(n log n):</b> 반씩 나누는 라운드가 log₂ n번(8개면 3번), 라운드마다 합치는 비교가 최대 n번 → n × log n.</p>
+</details>
+
+<!-- L18 -->
+<details class="lec-d" id="L18"><summary><span>L18 · 환율 데이터 분석과 그래프 (HW9) <span class="sl">18회 영상</span></span></summary>
+<p>1994~2009년 원/달러 환율 파일 16개를 읽어서 하나의 리스트로 만들고, 통계 → 월별 최소·최대 → 그래프 → index table 순서로 같은 프로그램을 조금씩 키운다.</p>
+
+<h4>1. 파일 읽어 tuple 리스트 만들기</h4>
+<p>파일 한 줄은 <code>2009/05/11   0.00080110</code> 모양이다. 이걸 <code>(20090511, 1248)</code> 같은 (날짜 정수, 환율 정수) tuple로 바꿔 리스트에 모은다.</p>
+<pre>def read_year(yr, data):
+    fname = "data/%d.txt" % yr                   # 1994 -&gt; "data/1994.txt"
+    f = open(fname, "r")
+    for line in f:
+        date1, value1 = line.split()             # 공백으로 둘로
+        value = round(1.0 / float(value1))       # USD/KRW -&gt; KRW/USD
+        ys, ms, ds = date1.split("/")            # "2009", "05", "11"
+        date = 10000 * int(ys) + 100 * int(ms) + int(ds)   # ★
+        data.append((date, value))
+    f.close()
+    return data</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>"data/%d.txt" % yr</code>: 정수 yr을 문자열 안에 넣는 % 포맷</li>
+  <li><code>line.split()</code>: 인자 없이 부르면 공백 여러 칸을 한 번에 기준으로 나눈다. 결과 두 개를 두 변수에 나눠 받음</li>
+  <li><code>1.0 / float(value1)</code>: 파일 값은 "1원이 몇 달러"라서 뒤집어 "1달러가 몇 원"으로. round로 정수</li>
+  <li><code>date1.split("/")</code>: 연·월·일 문자열. 계산하려면 <code>int()</code>로 바꿔야 한다</li>
+  <li>10000 × 2009 + 100 × 5 + 11 = <b>20090511</b>. 이렇게 하면 정수 크기 순서가 날짜 순서와 같아져서, 날짜 비교를 <code>&lt;</code> 하나로 할 수 있다</li>
+</ul></div>
+
+<h4>2. 연평균: 날짜 정수의 장점</h4>
+<pre>def average(data, yr):
+    sum = 0
+    count = 0
+    start = yr * 10000              # 1994 -&gt; 19940000
+    end = (yr + 1) * 10000          # 1994 -&gt; 19950000
+    for d, v in data:
+        if start &lt; d &lt; end:         # 그 해 날짜만
+            sum += v
+            count += 1
+    return round(sum / count)</pre>
+<p>19940000 &lt; d &lt; 19950000이면 1994년 날짜다. <code>for d, v in data</code>는 tuple을 바로 두 변수로 푸는 것.</p>
+
+<h4>3. 그래프: 왜 h − y인가 ★</h4>
+<p>cs1media 그림의 원점 (0, 0)은 <b>왼쪽 위</b>이고 y는 아래로 갈수록 커진다(06회에도 "important"). 그런데 그래프는 관례상 아래가 작은 값이다. 그대로 그리면 위아래가 뒤집힌 그래프가 나오므로 <code>h - y</code>로 뒤집는다.</p>
+<ul>
+  <li>높이 h = (2000 − 700) × 0.5 = 650. 700원 → y = 0 → 화면 행 650(맨 아래). 2000원 → y = 650 → 화면 행 0(맨 위)</li>
+  <li><code>range(h - y2, h - y1 + 1)</code>: y2(최대)가 위쪽 끝, y1(최소)이 아래쪽 끝. +1은 끝점까지 포함</li>
+  <li><code>x</code>와 <code>x+1</code> 두 줄을 칠하는 이유: 선을 굵게 해서 잘 보이게 (교수 답)</li>
+</ul>
+
+<h4>4. Index table ★</h4>
+<p>긴 리스트에서 특정 연도만 꺼낼 때 매번 처음부터 찾으면 느리다. 그래서 <b>"각 연도의 첫 자료가 몇 번째 index인가"</b>를 미리 표로 만들어 둔다. <code>inx_tb[k]</code> = (1994 + k)년 첫 자료의 index.</p>
+<pre class="run">def create_ind_tb(data):
+    yr = 1994
+    inx_tb = [0] * 16
+    for i in range(len(data)):
+        date, rate = data[i]
+        year = date // 10000             # 19950103 -&gt; 1995
+        if year != yr:                   # 연도가 바뀐 첫 자료
+            inx_tb[year - 1994] = i
+            yr = year
+    return inx_tb
+
+data = [(19940101 + k, 800) for k in range(3)] + [(19950101 + k, 900) for k in range(2)]
+print(create_ind_tb(data)[:3])           # [0, 3, 0]  (1996 자료가 없어 0)</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>date // 10000</code>: 날짜 정수에서 연도만 꺼낸다</li>
+  <li><code>if year != yr</code>: 바로 앞 자료와 연도가 달라졌다 = 새 해의 첫 자료. 그 index i를 기록</li>
+  <li><code>inx_tb[0]</code>은 왜 0인가 (교수 질문): 1994년은 index 0부터 시작하고, 1994년 동안은 year != yr가 한 번도 참이 안 되니 처음 넣은 0이 그대로 남는다. 마침 그게 정답</li>
+  <li>1994년이 365일이면 inx_tb[1] = 365. 1995년 자료는 data[365 : inx_tb[2]]로 바로 꺼낸다</li>
+</ul></div>
+</details>
+
+<!-- L19 -->
+<details class="lec-d" id="L19"><summary><span>L19 · 최대 부분합 4가지 방법 <span class="sl">19회 11/10 · 퀴즈2</span></span></summary>
+<p><b>문제:</b> 수열에서 <b>연속된</b> 부분 중 합이 가장 큰 것을 찾는다. 같은 문제를 네 방법으로 풀며 복잡도를 O(n³) → O(n²) → O(n log n) → O(n)으로 줄이는 것이 이 강의의 줄기다.</p>
+<pre class="out">X = [31, -41, 59, 26, -53, 58, 97, -93, -23, 84]
+답: X[2:7] = [59, 26, -53, 58, 97], 합 187</pre>
+<ul>
+  <li>연속이어야 한다. −53을 건너뛰고 59, 26, 58을 고르면 안 된다</li>
+  <li>-53이 끼어 있어도 뒤의 58, 97이 더 커서 이어 붙이는 게 이득</li>
+  <li>모두 음수면 빈 수열이 답이고 합은 0 (합이 음수가 되지 않게 한다)</li>
+</ul>
+
+<h4>① Brute force: O(n³)</h4>
+<p>시작 L과 끝 U를 전부 정하고, 그 구간을 <b>매번 처음부터</b> 다시 더한다. for가 세 겹(L, U, i)이라 O(n³). n = 10이면 덧셈 220번. 저장하는 건 X뿐이라 <b>공간 복잡도는 O(n)</b>.</p>
+<pre class="run">X = [31, -41, 59, 26, -53, 58, 97, -93, -23, 84]
 n = len(X)
 MaxSoFar = 0
 for L in range(n):
-    sum = 0                                      # ★ U 루프 밖
-    for U in range(L+1, n+1):
-        sum = sum + X[U-1]                       # ★
+    for U in range(L+1, n+1):          # 구간 X[L:U]
+        sum = 0                        # ★ 매번 0부터
+        for i in range(L, U):
+            sum = sum + X[i]
         if MaxSoFar &lt; sum:
             MaxL, MaxU, MaxSoFar = L, U, sum
+print(MaxL, MaxU, MaxSoFar)            # 2 7 187</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>range(L+1, n+1)</code>: U는 "끝 다음 칸". X[L:U]는 L부터 U−1까지. 그래서 U는 L+1부터 n까지</li>
+  <li><code>MaxL, MaxU, MaxSoFar = L, U, sum</code>: 더 큰 합을 찾으면 그 위치와 합을 한꺼번에 기록</li>
+</ul></div>
 
-# ④ dynamic programming O(n)
-def max_sub_dp(X):
-    MaxTail = 0
-    MaxSoFar = 0
-    for i in range(len(X)):
-        MaxTail = max(0, MaxTail + X[i])         # ★
-        MaxSoFar = max(MaxSoFar, MaxTail)        # ★
-    return MaxSoFar</pre>
-    <p class="muted">brute force(O(n³))는 incremental에서 <code>sum = 0</code>을 U 루프 안으로 넣고, <code>for i in range(L, U): sum = sum + X[i]</code>로 매번 처음부터 더한 것.</p></details>
-    <details><summary><span>최대 부분합 ③ 분할정복 <span class="sl">L19 p.20~22</span></span></summary>
+<h4>② Incremental: O(n²)</h4>
+<p><b>관찰:</b> X[L:U]의 합 = X[L:U−1]의 합 + X[U−1]. 이미 구한 합에 <b>새 원소 하나만</b> 더하면 된다. 예) X[2:4] = 85 → X[2:5] = 85 + (−53) = 32. 가장 안쪽 for가 사라져서 두 겹 → O(n²). n = 10이면 덧셈 55번. 교수: "huge improvement".</p>
+<pre class="run">X = [31, -41, 59, 26, -53, 58, 97, -93, -23, 84]
+n = len(X)
+MaxSoFar = 0
+for L in range(n):
+    sum = 0                            # ★ U 루프 밖으로
+    for U in range(L+1, n+1):
+        sum = sum + X[U-1]             # ★ 새 원소 하나만
+        if MaxSoFar &lt; sum:
+            MaxL, MaxU, MaxSoFar = L, U, sum
+print(MaxL, MaxU, MaxSoFar)</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>sum = 0</code>이 U 루프 <b>밖</b>: L이 바뀔 때만 0으로. U가 늘 때는 이전 합을 이어 쓴다</li>
+  <li><code>X[U-1]</code>: 구간이 X[L:U]라서 새로 들어온 마지막 원소의 index가 U−1</li>
+</ul></div>
+
+<h4>③ Divide and conquer: O(n log n)</h4>
+<p>가운데 m에서 반으로 자르면 답은 셋 중 하나에 있다. ① 왼쪽 절반 안(MaxL) ② 오른쪽 절반 안(MaxR) ③ <b>가운데에 걸친 것</b>(MaxM). 앞의 둘은 같은 문제의 작은 버전이라 재귀로 풀고, 걸친 것은 따로 계산한다.</p>
+<ul>
+  <li>MaxML: X[m]에서 <b>끝나는</b> 최대 합. m에서 왼쪽으로 하나씩 더해 가며 최대를 기록</li>
+  <li>MaxMR: X[m+1]에서 <b>시작하는</b> 최대 합. m+1에서 오른쪽으로</li>
+  <li>MaxM = MaxML + MaxMR. 답 = max(MaxL, MaxR, MaxM)</li>
+  <li>예) 전체에서 m = 4: MaxML = −53+26+59 = 32 (X[2..4]), MaxMR = 58+97 = 155 → MaxM = 187</li>
+</ul>
 <pre class="run">def comp_MaxML(X, low, high):
     sum = 0
     MaxML = 0
-    for i in range(high, low-1, -1):             # ★ 거꾸로
+    for i in range(high, low-1, -1):             # ★ high부터 거꾸로
         sum = sum + X[i]
         if sum &gt; MaxML:
             MaxML = sum
@@ -416,7 +652,7 @@ def max_sub_dp(X):
 def comp_MaxMR(X, low, high):
     sum = 0
     MaxMR = 0
-    for i in range(low, high+1):
+    for i in range(low, high+1):                 # low부터 앞으로
         sum = sum + X[i]
         if sum &gt; MaxMR:
             MaxMR = sum
@@ -426,52 +662,187 @@ def max_sub(X, lower, upper):
     if lower == upper:                           # ★ base case
         return max(0, X[lower])
     m = (lower + upper) // 2
-    MaxL = max_sub(X, lower, m)                  # ★
-    MaxR = max_sub(X, m+1, upper)                # ★
+    MaxL = max_sub(X, lower, m)                  # ★ 왼쪽 재귀
+    MaxR = max_sub(X, m+1, upper)                # ★ 오른쪽 재귀
     MaxML = comp_MaxML(X, lower, m)
     MaxMR = comp_MaxMR(X, m+1, upper)
     MaxM = max(0, MaxML + MaxMR)                 # ★
-    return max(MaxL, MaxR, MaxM)                 # ★</pre>
-    <div class="note">슬라이드는 정의를 <code>comp_MaxML(low, high, X)</code>로 쓰고 부를 때는 X를 맨 앞에 넣는다(그대로 치면 에러). 여기서는 정의를 부르는 쪽에 맞췄다. 시험 빈칸이 슬라이드 모양이면 정의 쪽은 <code>(low, high, X)</code>일 수 있다.</div></details>
-    <details><summary><span>fib, fast_fib <span class="sl">L21 p.5·7</span></span></summary>
-<pre class="run">def fib(n):
-    if n == 1 or n == 2:
-        return 1
-    return fib(n - 1) + fib(n - 2)
+    return max(MaxL, MaxR, MaxM)                 # ★
 
-def fast_fib(n, memo = {}):
+X = [31, -41, 59, 26, -53, 58, 97, -93, -23, 84]
+print(max_sub(X, 0, len(X) - 1))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>range(high, low-1, -1)</code>: high에서 low까지 1씩 줄며. 끝값 low−1은 포함 안 되니 low까지 돈다</li>
+  <li>base case: 원소 하나면 그 값과 0 중 큰 것 (음수면 빈 수열 0)</li>
+  <li>MaxL, MaxR은 재귀, MaxML·MaxMR은 for 한 번(O(n)). 나누기 log n번 × O(n) → O(n log n)</li>
+</ul></div>
+<div class="note">슬라이드는 정의를 <code>comp_MaxML(low, high, X)</code>로 쓰고 부를 때는 X를 맨 앞에 넣는다(그대로 치면 에러). 여기서는 정의를 부르는 쪽에 맞췄다. 빈칸이 슬라이드 모양이면 정의 쪽은 <code>(low, high, X)</code>일 수 있다.</div>
+
+<h4>④ Dynamic programming: O(n)</h4>
+<p>왼쪽에서 오른쪽으로 <b>한 번만</b> 훑으며 값 두 개를 들고 다닌다.</p>
+<ul>
+  <li><b>MaxTail</b>: 지금 원소에서 <b>끝나는</b> 부분합 중 최대. 이어 붙여서 음수가 되면 버리고 0부터 새로 시작</li>
+  <li><b>MaxSoFar</b>: 지금까지 본 것 중 최대 (= 답 후보)</li>
+</ul>
+<table>
+  <tr><th>i</th><th>X[i]</th><th>MaxTail</th><th>MaxSoFar</th></tr>
+  <tr><td>0</td><td>31</td><td>31</td><td>31</td></tr>
+  <tr><td>1</td><td>−41</td><td>0 (31−41&lt;0)</td><td>31</td></tr>
+  <tr><td>2</td><td>59</td><td>59</td><td>59</td></tr>
+  <tr><td>3</td><td>26</td><td>85</td><td>85</td></tr>
+  <tr><td>4</td><td>−53</td><td>32</td><td>85</td></tr>
+  <tr><td>5</td><td>58</td><td>90</td><td>90</td></tr>
+  <tr><td>6</td><td>97</td><td>187</td><td><b>187</b></td></tr>
+  <tr><td>7</td><td>−93</td><td>94</td><td>187</td></tr>
+  <tr><td>8</td><td>−23</td><td>71</td><td>187</td></tr>
+  <tr><td>9</td><td>84</td><td>155</td><td>187</td></tr>
+</table>
+<pre class="run">def max_sub_dp(X):
+    MaxTail = 0
+    MaxSoFar = 0
+    for i in range(len(X)):
+        MaxTail = max(0, MaxTail + X[i])         # ★
+        MaxSoFar = max(MaxSoFar, MaxTail)        # ★
+    return MaxSoFar
+
+print(max_sub_dp([31, -41, 59, 26, -53, 58, 97, -93, -23, 84]))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>max(0, MaxTail + X[i])</code>: 지금까지의 꼬리에 X[i]를 이어 붙인 값. 음수면 이어 붙이는 게 손해라 0(새로 시작)</li>
+  <li><code>max(MaxSoFar, MaxTail)</code>: 이전 최고 기록과 지금 꼬리 중 큰 것</li>
+  <li>원소마다 계산 두 줄(O(1)) × n번 → O(n). 교수: "very best". MaxTail은 ③의 MaxML과 같은 개념</li>
+</ul></div>
+</details>
+
+<!-- L20 -->
+<details class="lec-d" id="L20"><summary><span>L20 · CSV, 기온 파일, HTML 문자열 (HW10) <span class="sl">20회 11/13</span></span></summary>
+
+<h4>1. CSV 한 줄 나누기</h4>
+<p>파일 한 줄: <code>"KR","Korea, Republic of",37,127.5</code>. 쉼표로 나누면 되는데, <b>나라 이름 안에 쉼표가 있으면 조각이 하나 더 생긴다</b>는 게 함정이다.</p>
+<pre class="out">['"KR"', '"Korea', ' Republic of"', '37', '127.5']   조각 5개</pre>
+<pre>f = open("average-latitude-longitude-countries.csv", "r")
+f.readline()                              # ★ 첫 줄(head) 건너뛰기
+for line in f:
+    line = line.strip("\n")
+    elements = line.split(",")
+    code = elements[0].strip('"')          # 따옴표 제거
+    elements[1] = elements[1].strip('"')
+    if len(elements) == 4:                 # 이름에 쉼표 없음
+        name = elements[1]
+        latitude = float(elements[2])
+        longitude = float(elements[3])
+    else:                                  # 이름에 쉼표 있음 (5조각)
+        elements[2] = elements[2].strip('"' + " ")
+        name = elements[2] + " " + elements[1]   # "Republic of Korea"
+        latitude = float(elements[3])
+        longitude = float(elements[4])
+f.close()</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>f.readline()</code>을 for 앞에서 한 번: 첫 줄(열 이름)을 읽어 버리면 커서가 둘째 줄로 가서 for는 데이터부터 돈다</li>
+  <li><code>strip("\n")</code>: 줄 끝 줄바꿈 제거. <code>strip('"')</code>: 양 끝 따옴표 제거</li>
+  <li><code>len(elements)</code>로 경우를 나눈다. 4개면 정상, 5개면 이름이 두 조각이라 위도·경도 index가 하나씩 밀려 3, 4</li>
+  <li>위도·경도는 계산·비교해야 하니 <code>float()</code>. 적도 북쪽은 위도 &gt; 0</li>
+</ul></div>
+<p>이 리스트를 country code로 <b>재귀 merge sort</b>(L17), code로 찾을 때 <b>재귀 binary search</b>, 다시 <b>dictionary</b>(key = code)로 풀어 보는 것이 과제였다. dictionary는 key로 바로 값을 얻으니 찾는 코드가 필요 없다.</p>
+
+<h4>2. find와 startswith ★</h4>
+<p>교수가 "What is this?"를 반복하며 붙든 부분. <b>무엇을 돌려주는지</b>가 핵심이다.</p>
+<table>
+  <tr><th>메서드</th><th>돌려주는 것</th><th>없을 때</th></tr>
+  <tr><td><code>s.find(t)</code></td><td>t가 <b>처음 나오는 index</b></td><td><b>−1</b></td></tr>
+  <tr><td><code>s.find(t, i)</code></td><td>index i부터 찾기 시작</td><td>−1</td></tr>
+  <tr><td><code>s.startswith(t, i)</code></td><td>index i에서 t로 시작하면 <b>True</b></td><td>False</td></tr>
+</table>
+<pre class="run">s = 'xx"aplYmd":"20261204","minTmpr":-3,yy'
+i = s.find('"aplYmd":"')
+print(i, s.startswith('"aplYmd":"', i))     # 2 True
+st = i + len('"aplYmd":"')                  # 값이 시작하는 곳
+print(s[st : s.find('"', st)])              # 20261204
+print("abc".find("z"))                      # -1</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>i + len(...)</code>: 찾은 표시 문자열 길이만큼 건너뛰면 값의 첫 글자 위치</li>
+  <li><code>s.find('"', st)</code>: st 뒤에서 처음 나오는 따옴표 = 값이 끝나는 곳</li>
+  <li><code>s[st : 끝]</code>: 그 사이를 잘라 내면 날짜만 남는다. 슬라이스 끝은 포함 안 됨</li>
+</ul></div>
+</details>
+
+<!-- L21 -->
+<details class="lec-d" id="L21"><summary><span>L21 · Dynamic programming <span class="sl">21회 11/17 · 퀴즈2</span></span></summary>
+
+<h4>1. DP란 ★</h4>
+<p><b>겹치는(overlapping) 하위 문제를 처음 한 번만 풀고, 답을 저장해 두었다가 다시 나오면 꺼내 쓰는 방법.</b> 교수: "very important, here, overlapping".</p>
+<table>
+  <tr><th></th><th>Divide and conquer</th><th>Dynamic programming</th></tr>
+  <tr><td>하위 문제</td><td><b>독립</b> (겹치지 않음)</td><td><b>겹침</b> (같은 게 또 나옴)</td></tr>
+  <tr><td>처리</td><td>하나씩 각각 푼다</td><td>한 번 풀고 저장, 다음엔 꺼냄</td></tr>
+  <tr><td>예</td><td>merge sort, binary search</td><td>fast_fib, fast_max, 최대부분합 ④</td></tr>
+</table>
+<p><b>time-space trade-off:</b> 답을 저장하느라 메모리(space)를 더 쓰고, 대신 시간(time)을 아낀다. "Investing space for time efficiency!"</p>
+
+<h4>2. fib가 느린 이유와 fast_fib</h4>
+<p>L15의 fib(7) 트리에는 fib(5)가 2번, fib(4)가 3번, fib(3)이 5번 나온다. 같은 계산을 계속 반복하는 것이다. 게다가 함수 호출마다 call stack에 frame이 쌓여서 호출 자체가 비싸다. fib(120)은 5분이 넘어도 안 끝난다.</p>
+<pre class="run">def fast_fib(n, memo = {}):
     if n in memo:                                # ★ 이미 푼 문제?
-        return memo[n]                           # ★
+        return memo[n]                           # ★ 저장된 답 꺼내기
     if n == 1 or n == 2:
         return 1
-    result = fast_fib(n-1, memo) + fast_fib(n-2, memo)   # ★
-    memo[n] = result                             # ★ 저장
-    return result</pre></details>
-    <details><summary><span>0/1 knapsack max_val, fast_max <span class="sl">L21 p.13</span></span></summary>
+    result = fast_fib(n-1, memo) + fast_fib(n-2, memo)   # ★ memo 넘김
+    memo[n] = result                             # ★ 새 답 저장
+    return result
+
+print(fast_fib(6), fast_fib(120))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>memo</code>: dictionary. key = n, value = fib(n)의 답</li>
+  <li><code>if n in memo</code>: 맨 먼저 "이미 푼 문제인가"를 본다. 있으면 아래로 내려가지 않고 바로 꺼낸다</li>
+  <li>재귀 호출에 <code>memo</code>를 같이 넘겨야 모든 호출이 같은 저장소를 쓴다</li>
+  <li><code>memo[n] = result</code>: 계산이 끝나면 저장. 다음에 n이 또 나오면 꺼내 쓴다</li>
+  <li>fast_fib(6) 순서: 3 저장 → 4 저장 → 3 꺼냄 → 5 저장 → 4 꺼냄 → 6 저장. fib(3)을 두 번 계산하지 않는다</li>
+</ul></div>
+
+<h4>3. 0/1 knapsack (배낭 문제)</h4>
+<p>용량을 넘지 않게 물건을 골라 <b>가치 합을 최대</b>로 만든다. 물건마다 넣거나(1) 안 넣거나(0). 전부 나열하면 부분 리스트 2ⁿ개 × 각 n → <b>O(2ⁿ·n)</b>.</p>
+<p>예제: 물건 a b c d, 가치 6 7 8 9, 무게 3 3 2 5, 용량 5. 맨 앞 물건을 <b>넣는 가지</b>와 <b>안 넣는 가지</b>로 갈라지며, 남은 물건과 남은 용량이 하위 문제가 된다. 서로 다른 가지에서 같은 하위 문제(예: 물건 c d, 용량 2)가 또 나온다. 그래서 DP를 쓸 수 있다. 답은 b, c를 넣어 <b>가치 15</b>.</p>
 <pre class="run">def max_val(sub_lst, avail):
     if sub_lst == [] or avail == 0:              # ★ base case
         return (), 0
     nextitem = sub_lst[0]                        # (이름, 가치, 무게)
     if nextitem[2] &lt;= avail:                     # ★ 넣을 수 있으면
-        chosen1, val1 = max_val(sub_lst[1:], avail - nextitem[2])  # ★ 넣는다
+        chosen1, val1 = max_val(sub_lst[1:], avail - nextitem[2])  # ★ 넣는 가지
         chosen1 = chosen1 + (nextitem,)          # ★ 쉼표 필수
         val1 += nextitem[1]                      # ★
-        chosen2, val2 = max_val(sub_lst[1:], avail)                 # ★ 안 넣는다
+        chosen2, val2 = max_val(sub_lst[1:], avail)                 # ★ 안 넣는 가지
         if val1 &gt; val2:
             result = chosen1, val1
         else:
             result = chosen2, val2
     else:
-        result = max_val(sub_lst[1:], avail)     # ★ 무거우면 안 넣는 쪽만
+        result = max_val(sub_lst[1:], avail)     # ★ 너무 무거우면 안 넣는 가지만
     return result
 
-def fast_max(sub_lst, avail, memo = {}):
-    if (len(sub_lst), avail) in memo:            # ★ key
+items = [("a", 6, 3), ("b", 7, 3), ("c", 8, 2), ("d", 9, 5)]
+print(max_val(items, 5))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li>돌려주는 값은 (고른 물건 tuple, 가치 합) 두 개. 그래서 <code>chosen1, val1 = ...</code>로 나눠 받는다</li>
+  <li>base case: 물건이 없거나 용량이 0이면 고를 게 없다 → 빈 tuple, 가치 0</li>
+  <li><code>nextitem[1]</code>은 가치, <code>nextitem[2]</code>는 무게 (tuple 순서)</li>
+  <li>넣는 가지: 나머지 물건 <code>sub_lst[1:]</code>을 <b>용량 − 무게</b>로 푼 다음, 그 결과에 nextitem을 더하고 가치도 더한다</li>
+  <li><code>(nextitem,)</code>: 원소 하나짜리 tuple은 쉼표가 있어야 한다. 없으면 그냥 괄호라 tuple끼리 더하기가 안 된다</li>
+  <li>안 넣는 가지: 나머지 물건을 <b>같은 용량</b>으로 푼다</li>
+  <li>두 가지의 가치를 비교해 큰 쪽을 고른다. 무게가 용량보다 크면 넣는 가지는 아예 없다</li>
+</ul></div>
+<p><b>fast_max</b>는 max_val에 memo를 붙인 것이다. key = <code>(len(sub_lst), avail)</code>. sub_lst는 늘 원래 리스트의 뒷부분([1:]의 반복)이라 <b>남은 개수</b>만 알면 어떤 리스트인지 정해진다. n = 40에서 max_val은 290,235,654번, fast_max는 1,379번 호출.</p>
+<pre class="run">def fast_max(sub_lst, avail, memo = {}):
+    if (len(sub_lst), avail) in memo:            # ★ ① 있으면 꺼내기
         return memo[(len(sub_lst), avail)]
     if sub_lst == [] or avail == 0:
         return (), 0
     nextitem = sub_lst[0]
-    if nextitem[2] &lt;= avail:
+    if nextitem[2] &lt;= avail:                     # ② 계산 (max_val과 같음)
         chosen1, val1 = fast_max(sub_lst[1:], avail - nextitem[2], memo)
         chosen1 = chosen1 + (nextitem,)
         val1 += nextitem[1]
@@ -482,27 +853,99 @@ def fast_max(sub_lst, avail, memo = {}):
             result = chosen2, val2
     else:
         result = fast_max(sub_lst[1:], avail, memo)
-    memo[(len(sub_lst), avail)] = result         # ★ 저장
-    return result</pre>
-    <p class="muted">공통 뼈대: ① memo에 있으면 꺼내기 → ② 계산 → ③ memo에 저장</p></details>
-    <details><summary><span>class Circle, class variable <span class="sl">L23 p.10~16</span></span></summary>
+    memo[(len(sub_lst), avail)] = result         # ★ ③ 저장
+    return result
+
+items = [("a", 6, 3), ("b", 7, 3), ("c", 8, 2), ("d", 9, 5)]
+print(fast_max(items, 5))</pre>
+<p class="muted">fast_fib와 fast_max는 뼈대가 같다. ① memo에 있으면 꺼내기 → ② 계산(재귀에 memo 넘김) → ③ memo에 저장.</p>
+</details>
+
+<!-- L22 -->
+<details class="lec-d" id="L22"><summary><span>L22 · 방문 순서와 깊이 출력 (HW11) <span class="sl">22회 11/20</span></span></summary>
+<p>재귀가 <b>어떤 순서로</b> 하위 문제를 방문하는지, <b>몇 번째 깊이</b>인지 화면에 찍어 보는 과제. L15의 lv 들여쓰기와 같은 방법을 fib와 knapsack에 붙였다.</p>
+<pre class="run">def fib_c(n, count = 0, level = -1):
+    level += 1                                   # ★ 한 단계 깊어짐
+    print(" " * 4 * level, "fib(%d)" % n)
+    if n == 1 or n == 2:
+        return 1, count
+    count += 1                                   # 자식을 가진 호출만 센다
+    r1, count = fib_c(n - 1, count, level)
+    r2, count = fib_c(n - 2, count, level)
+    return r1 + r2, count
+
+print(fib_c(4))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>level</code>: 처음 −1이라 첫 호출에서 0. 들여쓰기 = 4칸 × level</li>
+  <li><code>count</code>: 재귀 호출 수를 세서 돌려준다. 그래서 반환값이 (값, count) 두 개</li>
+  <li>count를 인자로 넘기고 다시 받아야 한다. 정수는 immutable이라 함수 안에서 바꿔도 밖에 안 남기 때문</li>
+  <li>fib(7)의 count는 fib 12, fast_fib 5. knapsack은 10과 8 (fast는 이미 푼 하위 문제를 "Already solved" 한 줄로 끝냄)</li>
+</ul></div>
+</details>
+
+<!-- L23 -->
+<details class="lec-d" id="L23"><summary><span>L23 · OOP 기초, 캡슐화, 상속 <span class="sl">23회 11/24</span></span></summary>
+
+<h4>1. OOP란</h4>
+<p>지금까지 한 것은 <b>procedural programming</b>이다. 로직(함수)이 중심이고, 문제를 top-down으로 쪼개 함수를 순서대로 부른다. <b>OOP</b>는 <b>객체(object)</b>가 중심이다. 객체 = <b>attributes(데이터)</b> + <b>methods(그 데이터로 하는 동작)</b>. 프로그램은 서로 상호작용하는 객체들로 이뤄진다. 먼저 어떤 객체가 필요하고 서로 어떻게 관계되는지 정한 뒤 로직을 채운다.</p>
+<p class="muted">역사: Simula 67(최초) → Smalltalk → C++, Java. Python도 OOP 언어.</p>
+
+<h4>2. 3원칙 ★ (교수: "You should memorize")</h4>
+<table>
+  <tr><th>원칙</th><th>뜻</th></tr>
+  <tr><td><b>Encapsulation</b><br>(information hiding)</td><td>데이터와 동작을 객체라는 캡슐에 담아 <b>쓰는 사람에게 안을 숨긴다</b>. 알약 캡슐처럼 안의 약이 안 보인다</td></tr>
+  <tr><td><b>Abstraction</b></td><td>세부를 감춰 개념을 분명히 한다. <b>encapsulation으로 abstraction을 이룬다</b></td></tr>
+  <tr><td><b>Inheritance</b></td><td>부모(조상) class의 attributes와 methods를 자식이 <b>물려받는다</b></td></tr>
+</table>
+<p>셋 중 encapsulation과 inheritance가 특히 중요하다고 했다. cs1robots의 Robot도 class라서, 안을 몰라도 <code>hubo.move()</code>처럼 쓰는 법만 알면 된다. 이게 encapsulation이다.</p>
+
+<h4>3. 용어</h4>
+<table>
+  <tr><th>Python</th><th>비유</th><th>뜻</th></tr>
+  <tr><td>class</td><td>케이크 레시피, 설계도</td><td>객체를 만드는 틀</td></tr>
+  <tr><td>object (instance)</td><td>케이크</td><td>class로 만든 실제 하나</td></tr>
+  <tr><td>attribute</td><td>재료</td><td>객체가 가진 데이터 (<code>self.rad</code>)</td></tr>
+  <tr><td>method</td><td>오븐</td><td>class 안의 함수</td></tr>
+  <tr><td>instantiation</td><td></td><td>class로 객체를 만드는 것 <code>Circle(10.0)</code></td></tr>
+</table>
+
+<h4>4. class Circle</h4>
 <pre class="run">class Circle:
-    PI = 3.14                                    # class variable
+    PI = 3.14                                    # class variable (공유)
     def __init__(self, rad):                     # ★ 만들 때 자동 실행
         self.rad = rad                           # ★ instance variable
-    def __str__(self):                           # ★ print(객체)
+    def __str__(self):                           # ★ print(객체) 때
         return "(%6.2f %6.2f %6.2f)" % (self.rad, self.comp_area(), self.comp_cir())
     def comp_area(self):
         return Circle.PI * self.rad ** 2         # ★ Circle.PI
     def comp_cir(self):
         return 2 * Circle.PI * self.rad
     def display(self):
-        print(self)                              # → __str__
+        print(self)                              # -&gt; __str__ 호출
 
 circle = Circle(10.0)                            # ★ instantiation
-circle.display()                                 # = Circle.display(circle)</pre></details>
-    <details><summary><span>상속 Shape → Circle, Rectangle <span class="sl">L23 p.22~25</span></span></summary>
-<pre class="run">class Shape:
+circle.display()</pre>
+<div class="read"><b>코드 읽기 (<code>Circle(10.0)</code>을 실행하면 일어나는 일)</b>
+<ol>
+  <li>Python이 빈 Circle 객체를 하나 만든다</li>
+  <li><code>__init__</code>을 자동으로 부르면서 <b>self에 그 객체</b>, rad에 10.0을 넣는다</li>
+  <li><code>self.rad = rad</code>: 그 객체에 rad라는 attribute를 붙여 10.0 저장. 지역 변수 rad는 함수가 끝나면 사라지지만 self.rad는 객체에 남는다</li>
+  <li>완성된 객체가 변수 circle에 들어간다</li>
+</ol>
+<ul>
+  <li><code>circle.display()</code>는 <code>Circle.display(circle)</code>과 같다. 점 앞의 객체가 self로 들어간다</li>
+  <li><code>print(self)</code>를 하면 Python이 <code>__str__</code>을 불러 그 문자열을 찍는다</li>
+  <li>메서드 안에서 다른 메서드는 <code>self.comp_area()</code>처럼 self를 붙여 부른다</li>
+  <li>class variable은 <b><code>Circle.PI</code></b>처럼 class 이름을 붙인다. 그냥 <code>PI</code>는 에러. circle1, circle2 … 모두 PI 하나를 공유</li>
+  <li><code>__init__</code>, <code>__str__</code>은 밑줄 두 개씩. class 이름은 첫 글자 대문자</li>
+</ul></div>
+
+<h4>5. 왜 main이 안 바뀌나 ★ (encapsulation)</h4>
+<p>처음 버전은 <code>__init__</code>에서 넓이·둘레를 미리 계산해 <code>self.area</code>, <code>self.cir</code>에 저장했다. "반지름만 있으면 언제든 계산되니 저장하지 말자"로 바꾸면, procedural 버전은 display 함수의 매개변수가 바뀌어 <b>main도 고쳐야</b> 한다. OOP 버전은 class 안에서 두 줄을 지우고 <code>__str__</code>이 메서드를 바로 부르게만 바꾸면 되고, main은 <code>Circle(r)</code>, <code>circle.display()</code> 그대로다. 슬라이드: "No changes what-so-ever!! Why?" → 쓰는 쪽은 class 안을 모르고 쓰는 법만 알기 때문 = encapsulation.</p>
+
+<h4>6. Inheritance (상속)</h4>
+<pre class="run">class Shape:                                     # 부모
     def __init__(self, pos, col):
         self.x = pos[0]
         self.y = pos[1]
@@ -511,13 +954,13 @@ circle.display()                                 # = Circle.display(circle)</pre
         self.x += delta[0]
         self.y += delta[1]
 
-class Circle(Shape):                             # ★ 괄호 = 부모
+class Circle2(Shape):                            # ★ 괄호 안 = 부모
     PI = 3.14
     def __init__(self, ps, colr, rad):
         Shape.__init__(self, ps, colr)           # ★ 부모 __init__ 직접 호출
         self.rad = rad
     def comp_area(self):
-        return Circle.PI * self.rad ** 2
+        return Circle2.PI * self.rad ** 2
 
 class Rectangle(Shape):
     def __init__(self, pst, color, width, height):
@@ -527,61 +970,164 @@ class Rectangle(Shape):
     def comp_area(self):
         return self.width * self.height
 
-c = Circle((0, 0), "red", 2)
-c.move((3, 4))                                   # move는 물려받음</pre></details>
-    <details><summary><span>__lt__, __add__, Card, Hand(Deck) <span class="sl">L25</span></span></summary>
+c = Circle2((0, 0), "red", 2)
+c.move((3, 4))                                   # move는 Shape에서 물려받음
+print(c.x, c.y, c.col, round(c.comp_area(), 2))</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>class Circle2(Shape)</code>: Shape의 메서드(move)를 정의하지 않아도 그대로 쓸 수 있다</li>
+  <li>★ 자식이 <code>__init__</code>을 직접 만들면 부모의 <code>__init__</code>은 <b>자동으로 실행되지 않는다(override)</b></li>
+  <li>그래서 <code>Shape.__init__(self, ps, colr)</code>로 부모 것을 직접 불러야 x, y, col이 생긴다. self를 넘겨서 "이 객체에 붙여 달라"고 하는 것</li>
+  <li>이 줄을 빼면 객체에 rad만 있어서 <code>c.move(...)</code>에서 <code>AttributeError: no attribute 'x'</code> (직접 돌려 확인)</li>
+  <li>comp_area는 Circle2와 Rectangle이 각자 자기 방식으로 정의한다</li>
+  <li>multi-level: Person → HGU person → Student → Undergraduate. 자식은 모든 조상의 것을 물려받고, 필요하면 override</li>
+</ul></div>
+<p class="muted">결론(p.27): OOP 없이도 좋은 프로그램을 쓸 수 있지만, encapsulation과 inheritance는 강력한 도구다. 상속을 쓰면 같은 attribute를 다시 쓰지 않아 코드가 간결해진다.</p>
+</details>
+
+<!-- L24 -->
+<details class="lec-d" id="L24"><summary><span>L24 · 닭 가족 애니메이션 procedural → OOP (HW12) <span class="sl">24회 11/27</span></span></summary>
+<p>같은 애니메이션을 함수 버전에서 class 버전으로 바꾸는 과제. <b>함수 하나가 class 하나</b>가 된다(create_scene → Scene, make_chicken → Chicken, make_body → Body …). 텀 프로젝트에 바로 쓰는 구조다.</p>
+<pre class="out">Scene ─ Ground, Sun, Family
+Family ─ Group(엄마 닭 + 병아리1, 한 Layer) , 병아리2
+Chicken ─ Layer 안에 Body, Wing, Eye, Beak, Dots</pre>
+<pre>class Wing:
+    def __init__(self, hen):
+        self.shape = Ellipse(30, 20)             # 모양을 attribute로
+        self.shape.move(10, 20)
+        self.shape.adjustReference(-5, -5)       # ★ 기준점을 어깨로
+        self.shape.setDepth(19)                  # 몸(20)보다 앞
+    def flap(self, angle):                       # 한 번 퍼덕이는 동작
+        self.shape.rotate(angle)
+
+class Chicken:
+    def __init__(self, hen = False):
+        self.body = Body(hen)
+        self.wing = Wing(hen)
+        self.layer = Layer()                     # 부분들을 한 묶음으로
+        self.layer.add(self.body.shape)
+        self.layer.add(self.wing.shape)
+
+class Animation:
+    def move_chicken2(self):
+        for i in range(5):
+            self.chicken2.move(-10, -20)         # 몸 전체(Layer) 이동
+            self.wing2.flap(-10)                 # 날개만 따로 회전</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>self.shape</code>: 각 부분 class는 자기 도형을 attribute로 가진다. 밖에서는 <code>wing.flap()</code>만 부른다 (encapsulation)</li>
+  <li><code>Layer</code>: 여러 도형을 한 묶음으로. layer를 move하면 몸, 날개, 눈이 같이 움직인다</li>
+  <li>★ <code>adjustReference(-5, -5)</code>: Ellipse의 기준점(회전 중심)은 가운데라 그대로 rotate하면 날개가 제자리에서 돈다. 기준점을 왼쪽 위로 옮기면 어깨 쪽을 축으로 퍼덕여 자연스럽다 (교수 "Do you know why?")</li>
+  <li><code>setDepth</code>: 값이 작을수록 앞에 그려진다. 날개 19가 몸 20을 덮는다</li>
+  <li><code>move</code>는 지금 위치에서 상대 이동, <code>moveTo</code>는 절대 위치로</li>
+  <li>y가 −면 위로, +면 아래로 (원점이 왼쪽 위). 그래서 (−10, −20)은 왼쪽 위로 점프</li>
+  <li>몸 전체만 옮기면 안 되고 몸의 부분도 따로 움직여야 한다는 게 프로젝트 조건과 같다</li>
+</ul></div>
+</details>
+
+<!-- L25 -->
+<details class="lec-d" id="L25"><summary><span>L25 · 특수 메서드, 카드, 상속 응용 <span class="sl">25회 12/1</span></span></summary>
+
+<h4>1. 모든 데이터는 객체</h4>
+<p><code>type(10)</code> → <code>&lt;class 'int'&gt;</code>, <code>type(hubo)</code> → <code>&lt;class 'cs1robots.Robot'&gt;</code>. int, str 같은 built-in type도, 우리가 만든 user-defined type도 모두 class다.</p>
+
+<h4>2. 권장과 비권장 ★</h4>
+<table>
+  <tr><th>권장</th><th>비권장</th></tr>
+  <tr><td><code>__init__</code>에서 <code>self.x</code>, <code>self.y</code>를 정하고 <code>Point(5.9, 7.4)</code></td><td><code>class Point: pass</code>로 빈 class를 만들고 main에서 <code>point.x = 5.9</code></td></tr>
+  <tr><td><code>deck.count_cards()</code></td><td><code>len(deck.cards)</code></td></tr>
+</table>
+<p>오른쪽도 <b>에러는 안 난다.</b> 하지만 밖에서 객체 안의 attribute를 직접 만들고 들여다보는 것이라 <b>encapsulation 위반</b>이다. 교수가 두 번 "Why?"를 묻고 "OOP 3원칙 첫째는?"이라고 되물었다.</p>
+
+<h4>3. 변수 두 종류와 특수 메서드</h4>
+<ul>
+  <li><b>instance variable</b>: <code>__init__</code> 안의 <code>self.이름</code>. 객체마다 따로</li>
+  <li><b>class variable</b>: class 안, 메서드 밖. 모든 객체가 공유</li>
+</ul>
+<table>
+  <tr><th>특수 메서드</th><th>Python이 부르는 때</th></tr>
+  <tr><td><code>__init__(self, …)</code></td><td>객체를 만들 때</td></tr>
+  <tr><td><code>__str__(self)</code></td><td><code>print(객체)</code>, <code>str(객체)</code></td></tr>
+  <tr><td><code>__lt__(self, other)</code></td><td><code>a &lt; b</code> (less than)</td></tr>
+  <tr><td><code>__add__(self, other)</code></td><td><code>a + b</code></td></tr>
+</table>
+<p><b>operator overloading</b>: 같은 연산자가 타입에 따라 다른 뜻을 갖는 것. <code>+</code>는 숫자면 덧셈, 문자열이면 이어 붙이기. 자기 class에 <code>__add__</code>를 정의하면 그 객체끼리도 <code>+</code>를 쓸 수 있다.</p>
 <pre class="run">class Vector:
     def __init__(self, x, y):
         self.x = x
         self.y = y
     def __add__(self, other):                    # ★ a + b
         return Vector(self.x + other.x, self.y + other.y)
+    def __str__(self):
+        return "%f, %f" % (self.x, self.y)
 
-class Card:
-    suit_names = ["Clubs", "Diamond", "Hearts", "Spades"]
+print(Vector(2.5, 3.9) + Vector(1.3, 2.2))       # 3.800000, 6.100000</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>a + b</code>를 쓰면 Python이 <code>a.__add__(b)</code>를 부른다. self = 왼쪽(a), other = 오른쪽(b)</li>
+  <li>결과로 <b>새 Vector 객체</b>를 만들어 돌려준다</li>
+  <li>print는 <code>__str__</code>의 문자열을 찍는다. <code>%f</code>는 소수점 6자리</li>
+</ul></div>
+
+<h4>4. Card와 Deck (case study)</h4>
+<pre class="run">class Card:
+    suit_names = ["Clubs", "Diamond", "Hearts", "Spades"]   # class variable
     rank_names = [None, "Ace", "2", "3", "4", "5", "6", "7",
                   "8", "9", "10", "Jack", "Queen", "King"]
     def __init__(self, suit=0, rank=1):
-        self.suit = suit
-        self.rank = rank
+        self.suit = suit                         # 0~3
+        self.rank = rank                         # 1~13
     def __str__(self):
         return "%s of %s" % (Card.rank_names[self.rank],
                              Card.suit_names[self.suit])
     def __lt__(self, other):                     # ★ a &lt; b
-        if self.suit &lt; other.suit: return True   # 무늬 먼저
+        if self.suit &lt; other.suit: return True   # 무늬가 먼저
         if self.suit &gt; other.suit: return False
-        return self.rank &lt; other.rank            # 같으면 숫자
+        return self.rank &lt; other.rank            # 무늬 같으면 숫자
 
 class Deck:
     def __init__(self):
         self.cards = []
         for suit in range(4):
             for rank in range(1, 14):
-                self.cards.append(Card(suit, rank))
+                self.cards.append(Card(suit, rank))   # 52장
     def count_cards(self):                       # veneer method
         return len(self.cards)
     def add_card(self, card):
         self.cards.append(card)
 
-class Hand(Deck):
+print(Card(3, 1), Card(2, 13) &lt; Card(3, 1), Deck().count_cards())</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li><code>rank_names[0]</code>이 None인 이유: rank가 1~13이라 index와 숫자를 맞추려고 0번 칸을 비워 둔 것. rank 1 → "Ace"</li>
+  <li><code>Card(3, 1)</code>: suit 3 = Spades, rank 1 = Ace → "Ace of Spades"</li>
+  <li><code>__lt__</code>: 무늬를 먼저 비교하고, 같을 때만 숫자를 비교. Card(2, 13)(Hearts King) &lt; Card(3, 1)(Spades Ace)는 무늬에서 이미 2 &lt; 3이라 True</li>
+  <li>Deck은 for 두 겹으로 4 × 13 = 52장을 <code>self.cards</code>에 만든다</li>
+  <li><b>veneer method</b>: <code>count_cards</code>, <code>add_card</code>처럼 리스트 메서드를 겉만 감싼 메서드. 밖에서 <code>deck.cards</code>를 직접 만지지 않게 해 준다. <code>deck.sort()</code>는 <code>self.cards.sort()</code>를 부르고, 그 정렬이 Card의 <code>__lt__</code>를 쓴다</li>
+</ul></div>
+
+<h4>5. Hand(Deck): 부모 __init__을 일부러 안 부르기 ★</h4>
+<pre class="run">class Hand(Deck):
     def __init__(self, label=" "):
-        self.cards = []                          # ★ Deck.__init__ 안 부름
-        self.label = label</pre>
-    <p class="muted">슬라이드 rank_names는 "Two", "Three"처럼 영어 단어다. 여기서는 짧게 숫자로 썼다.</p></details>
-    <details><summary><span>파일 읽기, 날짜 정수 <span class="sl">L18 handout</span></span></summary>
-<pre>def read_year(yr, data):
-    fname = "data/%d.txt" % yr
-    f = open(fname, "r")
-    for line in f:
-        date1, value1 = line.split()
-        value = round(1.0 / float(value1))
-        ys, ms, ds = date1.split("/")
-        date = 10000 * int(ys) + 100 * int(ms) + int(ds)   # ★
-        data.append((date, value))
-    f.close()
-    return data</pre></details>
-  </div>
+        self.cards = []                          # ★ 빈 손에서 시작
+        self.label = label                       # Hand만의 attribute
+
+hand = Hand("new hand")
+hand.add_card(Card(3, 1))                        # Deck에서 물려받은 메서드
+print(hand.label, hand.count_cards())            # new hand 1</pre>
+<div class="read"><b>코드 읽기</b>
+<ul>
+  <li>Hand는 Deck을 물려받아 <code>add_card</code>, <code>count_cards</code>를 정의 안 해도 쓴다</li>
+  <li>L23의 Circle은 <code>Shape.__init__</code>을 <b>불러야</b> 했지만, Hand는 <code>Deck.__init__(self)</code>를 <b>일부러 안 부른다</b>. 부르면 손에 카드 52장이 생기기 때문</li>
+  <li>둘 다 "자식 <code>__init__</code>이 부모 것을 override한다"는 같은 규칙에서 나온다. 필요하면 부르고, 필요 없으면 안 부른다</li>
+</ul></div>
+<table>
+  <tr><th>상속 장점</th><th>상속 단점</th></tr>
+  <tr><td>코드 재사용. 부모를 안 고치고 자식에서 동작을 바꿀 수 있음(Hand에 label 추가)</td><td>읽기 어려워진다. <code>hand.count_cards()</code>가 Hand에 없어서 어디서 왔는지 찾아야 함. 상속으로 하는 일은 상속 없이도 할 수 있음</td></tr>
+</table>
+</details>
 </section>
+
 
 <!-- ============ 카드 ============ -->
 <section id="t-cards">
@@ -647,8 +1193,7 @@ class Hand(Deck):
 
 <nav><div class="in">
   <button class="on" data-t="t-home" type="button"><span class="i">🏠</span>홈</button>
-  <button data-t="t-concept" type="button"><span class="i">📚</span>개념</button>
-  <button data-t="t-code" type="button"><span class="i">⌨️</span>코드</button>
+  <button data-t="t-study" type="button"><span class="i">📚</span>공부</button>
   <button data-t="t-cards" type="button"><span class="i">🃏</span>O/X</button>
   <button data-t="t-sheet" type="button"><span class="i">📝</span>치팅</button>
 </div></nav>
@@ -693,6 +1238,14 @@ function showTab(id){
 tabs.forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-t")); }); });
 var h0 = "t-" + location.hash.slice(1);
 if (location.hash && document.getElementById(h0)) showTab(h0);
+
+/* 회차 바로가기 */
+var jp = document.getElementById("jump");
+document.querySelectorAll("details.lec-d").forEach(function(d){
+  var a = document.createElement("a"); a.href = "#"; a.textContent = d.id;
+  a.addEventListener("click", function(ev){ ev.preventDefault(); d.open = true; d.scrollIntoView({behavior:"smooth", block:"start"}); });
+  jp.appendChild(a);
+});
 
 /* 범위 지도 */
 var LEC = [
